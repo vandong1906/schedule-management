@@ -31,5 +31,22 @@ export default tseslint.config(
       ],
     },
   },
+  {
+    files: ['src/components/**/*.{ts,tsx}', 'src/pages/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            { group: ['../*', '../**'], message: 'Use @/ instead of ../ imports' },
+            {
+              group: ['@/api/*'],
+              message: 'Components and pages must go through hooks/, not api/',
+            },
+          ],
+        },
+      ],
+    },
+  },
   prettier,
 );

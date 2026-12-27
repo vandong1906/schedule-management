@@ -39,6 +39,28 @@ export function useDeleteTask() {
   });
 }
 
+function overlaps(task: Task, range: TaskQuery): boolean {
+  if (!task.startAt || !task.endAt) return false;
+  const start = new Date(task.startAt).getTime();
+  const end = new Date(task.endAt).getTime();
+  if (range.to && start >= new Date(range.to).getTime()) return false;
+  if (range.from && end <= new Date(range.from).getTime()) return false;
+  return true;
+}
+
+/** Whether `task` belongs in the cached list stored under `key`. */
+function belongsTo(task: Task, key: readonly unknown[]): boolean {
+  const scope = key[1];
+  if (scope === 'unscheduled') return task.startAt === null;
+  if (scope === 'all' || scope === undefined || typeof scope !== 'object' || scope === null) {
+    return true;
+  }
+  const range = scope as TaskQuery;
+  if ((range.from || range.to) && !overlaps(task, range)) return false;
+  if (range.labels?.length && !range.labels.some((l) => task.labels.includes(l))) return false;
+  return true;
+}
+
 export function useUpdateTask() {
   const queryClient = useQueryClient();
   const invalidate = useInvalidateAll();
@@ -48,9 +70,20 @@ export function useUpdateTask() {
     onMutate: async ({ id, patch }) => {
       await queryClient.cancelQueries({ queryKey: ['tasks'] });
       const snapshots = queryClient.getQueriesData<Task[]>({ queryKey: ['tasks'] });
-      queryClient.setQueriesData<Task[]>({ queryKey: ['tasks'] }, (old) =>
-        old?.map((t) => (t.id === id ? ({ ...t, ...patch } as Task) : t)),
-      );
+      const current = snapshots.flatMap(([, list]) => list ?? []).find((t) => t.id === id);
+      if (current) {
+        const next = { ...current, ...patch } as Task;
+        for (const [key, list] of snapshots) {
+          if (!list) continue;
+          const rest = list.filter((t) => t.id !== id);
+          const merged = belongsTo(next, key)
+            ? list.some((t) => t.id === id)
+              ? list.map((t) => (t.id === id ? next : t))
+              : [...rest, next]
+            : rest;
+          queryClient.setQueryData(key, merged);
+        }
+      }
       return { snapshots };
     },
     onError: (_error, _vars, context) => {

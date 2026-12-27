@@ -3,7 +3,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { z } from 'zod';
-import { ApiError } from '@/api/client';
 import { LabelInput } from '@/components/LabelInput';
 import { Button } from '@/components/ui/button';
 import {
@@ -33,6 +32,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useLabels } from '@/hooks/useLabels';
 import { useIsMobile } from '@/hooks/useMediaQuery';
 import { useCreateTask, useDeleteTask, useUpdateTask } from '@/hooks/useTasks';
+import { errorMessage } from '@/lib/errors';
 import { isoToLocalInput, localInputToIso } from '@/lib/datetime';
 import type { Task } from '@/types';
 
@@ -120,7 +120,7 @@ function TaskFormBody({ task, onClose }: TaskFormProps) {
       toast.success(success);
       onClose();
     } catch (error) {
-      const message = error instanceof ApiError ? error.message : 'Something went wrong';
+      const message = errorMessage(error);
       setApiError(message);
       toast.error(message);
     }
