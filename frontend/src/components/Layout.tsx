@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { LogOut } from 'lucide-react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { BottomNav } from '@/components/BottomNav';
+import { TaskForm } from '@/components/TaskForm';
 import { Button } from '@/components/ui/button';
 import { useIsMobile } from '@/hooks/useMediaQuery';
 import { useAuth } from '@/hooks/useAuth';
@@ -9,6 +11,7 @@ import { cn } from '@/lib/utils';
 export function Layout() {
   const isMobile = useIsMobile();
   const { logout } = useAuth();
+  const [formOpen, setFormOpen] = useState(false);
 
   const logoutButton = (
     <Button variant="ghost" size="icon" aria-label="Log out" onClick={() => void logout()}>
@@ -40,7 +43,7 @@ export function Layout() {
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-2">
-            <Button>+ New task</Button>
+            <Button onClick={() => setFormOpen(true)}>+ New task</Button>
             {logoutButton}
           </div>
         </header>
@@ -48,7 +51,8 @@ export function Layout() {
       <main className={cn('flex-1 p-4', isMobile && 'pb-36')}>
         <Outlet />
       </main>
-      {isMobile && <BottomNav />}
+      {isMobile && <BottomNav onNewTask={() => setFormOpen(true)} />}
+      {formOpen && <TaskForm onClose={() => setFormOpen(false)} />}
     </div>
   );
 }
