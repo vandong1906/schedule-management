@@ -1,15 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Draggable } from '@fullcalendar/interaction';
-import { PanelLeft } from 'lucide-react';
+import { PanelLeft, X } from 'lucide-react';
 import { TaskForm } from '@/components/TaskForm';
 import { Button } from '@/components/ui/button';
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from '@/components/ui/sheet';
 import { useBreakpoint } from '@/hooks/useMediaQuery';
 import { useUnscheduled } from '@/hooks/useTasks';
 import type { Task } from '@/types';
@@ -22,6 +15,7 @@ function UnscheduledList({ tasks, onSelect }: { tasks: Task[]; onSelect: (task: 
     if (!el) return;
     const draggable = new Draggable(el, {
       itemSelector: '.unscheduled-item',
+      longPressDelay: 300,
       eventData: (item) => ({
         id: item.dataset.taskId,
         title: item.dataset.title,
@@ -76,22 +70,31 @@ export function UnscheduledSidebar() {
   if (breakpoint === 'mobile') {
     return (
       <>
-        <Button variant="outline" onClick={() => setSheetOpen(true)}>
+        <Button variant="outline" onClick={() => setSheetOpen((v) => !v)}>
           Unscheduled ({tasks.length})
         </Button>
-        <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
-          <SheetContent side="bottom" className="max-h-[70vh]">
-            <SheetHeader>
-              <SheetTitle>Unscheduled</SheetTitle>
-              <SheetDescription className="sr-only">
-                Tasks without a time. Press and hold, then drag onto the calendar.
-              </SheetDescription>
-            </SheetHeader>
-            <div className="overflow-y-auto p-4">
-              <UnscheduledList tasks={tasks} onSelect={select} />
+        {sheetOpen && (
+          <section
+            aria-label="Unscheduled tasks"
+            className="bg-background fixed inset-x-0 bottom-16 z-30 max-h-[40vh] overflow-y-auto rounded-t-xl border-t p-4 shadow-lg"
+          >
+            <div className="mb-2 flex items-center justify-between">
+              <h2 className="font-medium">Unscheduled</h2>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Close unscheduled"
+                onClick={() => setSheetOpen(false)}
+              >
+                <X />
+              </Button>
             </div>
-          </SheetContent>
-        </Sheet>
+            <p className="text-muted-foreground mb-2 text-xs">
+              Press and hold a task, then drag it onto the calendar.
+            </p>
+            <UnscheduledList tasks={tasks} onSelect={select} />
+          </section>
+        )}
         {form}
       </>
     );

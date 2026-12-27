@@ -1,3 +1,13 @@
+import { CalendarView } from '@/components/CalendarView';
+import { UnscheduledSidebar } from '@/components/UnscheduledSidebar';
+import { useLabelFilterParam } from '@/hooks/useLabelFilterParam';
+
 export function CalendarPage() {
-  return <h1 className="text-xl font-semibold">Calendar</h1>;
+  const [labels, setLabels] = useLabelFilterParam();
+  return (
+    <div className="flex flex-col gap-4 md:flex-row">
+      <UnscheduledSidebar />
+      <CalendarView labels={labels} onLabelsChange={setLabels} />
+    </div>
+  );
 }

@@ -113,6 +113,6 @@ describe('LoginPage', () => {
     await userEvent.type(screen.getByLabelText('Password'), 'password123');
     await userEvent.click(screen.getByRole('button', { name: 'Log in' }));
 
-    expect(await screen.findByRole('heading', { name: 'Calendar' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Unscheduled (0)' })).toBeInTheDocument();
   });
 });
