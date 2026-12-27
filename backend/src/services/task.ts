@@ -21,13 +21,6 @@ function assertTaskId(id: string): void {
   if (!uuidSchema.safeParse(id).success) throw new HttpError(404, 'Task not found');
 }
 
-async function findOwned(userId: string, id: string): Promise<Task> {
-  assertTaskId(id);
-  const task = await prisma.task.findFirst({ where: { id, userId } });
-  if (!task) throw new HttpError(404, 'Task not found');
-  return task;
-}
-
 export async function listTasks(userId: string, query: ListQuery = {}): Promise<Task[]> {
   const { from, to, labels } = query;
   return prisma.task.findMany({
@@ -67,14 +60,30 @@ export async function updateTask(
   id: string,
   input: UpdateTaskInput,
 ): Promise<Task> {
-  const existing = await findOwned(userId, id);
-  const startAt = input.startAt === undefined ? existing.startAt : input.startAt;
-  const endAt = input.endAt === undefined ? existing.endAt : input.endAt;
-  assertValidTimes(startAt, endAt);
-  return prisma.task.update({ where: { id }, data: input });
+  assertTaskId(id);
+  // Row lock + read + validate + write in one transaction: concurrent PATCHes
+  // serialize on the lock, so merged-time validation never sees a stale row.
+  return prisma.$transaction(async (tx) => {
+    const locked = await tx.$queryRaw<{ id: string }[]>`
+      SELECT "id" FROM "Task"
+      WHERE "id" = ${id}::uuid AND "userId" = ${userId}::uuid
+      FOR UPDATE`;
+    if (locked.length === 0) throw new HttpError(404, 'Task not found');
+    const existing = await tx.task.findFirst({ where: { id, userId } });
+    if (!existing) throw new HttpError(404, 'Task not found');
+    const startAt = input.startAt === undefined ? existing.startAt : input.startAt;
+    const endAt = input.endAt === undefined ? existing.endAt : input.endAt;
+    assertValidTimes(startAt, endAt);
+    const { count } = await tx.task.updateMany({ where: { id, userId }, data: input });
+    if (count === 0) throw new HttpError(404, 'Task not found');
+    const updated = await tx.task.findFirst({ where: { id, userId } });
+    if (!updated) throw new HttpError(404, 'Task not found');
+    return updated;
+  });
 }
 
 export async function deleteTask(userId: string, id: string): Promise<void> {
-  await findOwned(userId, id);
-  await prisma.task.delete({ where: { id } });
+  assertTaskId(id);
+  const { count } = await prisma.task.deleteMany({ where: { id, userId } });
+  if (count === 0) throw new HttpError(404, 'Task not found');
 }

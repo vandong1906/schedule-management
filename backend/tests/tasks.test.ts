@@ -1,6 +1,8 @@
 import request from 'supertest';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '#src/app.js';
+import { HttpError } from '#src/middleware/error.js';
+import * as taskService from '#src/services/task.js';
 import { registerAndLogin, resetDb } from './helpers.js';
 
 const range = '?from=2027-01-04T00:00:00Z&to=2027-01-05T00:00:00Z';
@@ -163,5 +165,34 @@ describe('tasks', () => {
     const res = await a.agent.get('/api/labels');
     expect(res.status).toBe(200);
     expect(res.body.labels).toEqual(['document', 'study']);
+  });
+
+  it('PATCH startAt null alone on a scheduled task → 400; title alone → 200', async () => {
+    const { agent } = await registerAndLogin(app);
+    const { body } = await agent.post('/api/tasks').send({
+      title: 'x',
+      startAt: '2027-01-04T09:00:00Z',
+      endAt: '2027-01-04T10:00:00Z',
+    });
+    const bad = await agent.patch(`/api/tasks/${body.task.id}`).send({ startAt: null });
+    expect(bad.status).toBe(400);
+    const ok = await agent.patch(`/api/tasks/${body.task.id}`).send({ title: 'renamed' });
+    expect(ok.status).toBe(200);
+    expect(ok.body.task.title).toBe('renamed');
+  });
+
+  it('service maps vanished or foreign rows to 404 HttpError', async () => {
+    const a = await registerAndLogin(app, 'a@example.com');
+    const b = await registerAndLogin(app, 'b@example.com');
+    const { body } = await a.agent.post('/api/tasks').send({ title: 'x' });
+    const id = body.task.id as string;
+    await expect(taskService.updateTask(b.user.id, id, { title: 'y' })).rejects.toMatchObject({
+      status: 404,
+    });
+    await a.agent.delete(`/api/tasks/${id}`);
+    const update = taskService.updateTask(a.user.id, id, { title: 'y' });
+    await expect(update).rejects.toBeInstanceOf(HttpError);
+    await expect(update).rejects.toMatchObject({ status: 404, message: 'Task not found' });
+    await expect(taskService.deleteTask(a.user.id, id)).rejects.toMatchObject({ status: 404 });
   });
 });
