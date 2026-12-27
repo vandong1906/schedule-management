@@ -1,5 +1,6 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { App } from '@/App';
 import { LoginPage } from '@/pages/LoginPage';
 import { jsonResponse, renderWithProviders } from '@/test/utils';
 
@@ -92,5 +93,26 @@ describe('LoginPage', () => {
 
     expect(await screen.findByText('Password must be at least 8 characters')).toBeInTheDocument();
     expect(mockFetch().mock.calls.some(([url]) => url === '/api/auth/register')).toBe(false);
+  });
+
+  it('lands on /calendar after a successful login', async () => {
+    let loggedIn = false;
+    mockFetch().mockImplementation((input) => {
+      const url = String(input);
+      if (url === '/api/auth/login') {
+        loggedIn = true;
+        return Promise.resolve(jsonResponse(200, { user }));
+      }
+      return Promise.resolve(
+        loggedIn ? jsonResponse(200, { user }) : jsonResponse(401, { error: 'Unauthorized' }),
+      );
+    });
+    renderWithProviders(<App />, '/login');
+
+    await userEvent.type(await screen.findByLabelText('Email'), 'a@b.com');
+    await userEvent.type(screen.getByLabelText('Password'), 'password123');
+    await userEvent.click(screen.getByRole('button', { name: 'Log in' }));
+
+    expect(await screen.findByRole('heading', { name: 'Calendar' })).toBeInTheDocument();
   });
 });

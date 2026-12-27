@@ -1,4 +1,5 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { App } from '@/App';
 import { setViewport } from '@/test/setup';
 import { jsonResponse, renderWithProviders } from '@/test/utils';
@@ -38,6 +39,18 @@ describe('App', () => {
       expect(top).toBeVisible();
       expect(screen.getByRole('button', { name: '+ New task' })).toBeInTheDocument();
       expect(screen.queryByRole('navigation', { name: 'Main' })).not.toBeInTheDocument();
+    });
+
+    it('logout lands on the login page', async () => {
+      renderWithProviders(<App />, '/calendar');
+
+      await userEvent.click(await screen.findByRole('button', { name: 'Log out' }));
+
+      expect(await screen.findByRole('button', { name: 'Log in' })).toBeInTheDocument();
+      await waitFor(() => {
+        const call = vi.mocked(fetch).mock.calls.find(([url]) => url === '/api/auth/logout');
+        expect(call?.[1]?.method).toBe('POST');
+      });
     });
   });
 });
