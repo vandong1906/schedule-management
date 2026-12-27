@@ -1,0 +1,389 @@
+# Schedule Management
+
+A personal app for planning your time. You create tasks and drag them onto a
+calendar. Move a task to change its time, or stretch it to change how long it
+lasts. Everything runs in Docker with one command.
+
+---
+
+## 1. Features (first version)
+
+| Feature         | Description                                                                                                                                           |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Create tasks    | Title, description, color, priority (low / medium / high), status (todo / doing / done), labels                                                       |
+| Labels          | Any number of free-text labels per task (up to 10), e.g. `study`, `document`, `active`. Shown as badges, with suggestions from labels you already use |
+| Filter by label | Tap label chips above the calendar or board to show only matching tasks                                                                               |
+| Calendar view   | Day, week and month views                                                                                                                             |
+| Drag and drop   | Drag a task from the **"Unscheduled" sidebar** onto the calendar to give it a time                                                                    |
+| Move and resize | Drag a task to a new time slot, or drag its bottom edge to change its length                                                                          |
+| Board view      | A Kanban board (Todo / Doing / Done). Drag cards between columns to change status                                                                     |
+| Edit and delete | Click a task to open a form for editing or deleting it                                                                                                |
+| Login           | Simple email and password login, so your data stays private                                                                                           |
+
+| Mobile and PC | Works on phones, tablets and computers (see "Mobile and PC" below) |
+
+**Not in the first version** (can be added later): sharing with other people,
+repeating tasks (for example "every Monday"), reminders by email or push
+notification, a mobile app.
+
+### What the screen looks like (sketch)
+
+```
++--------------------------------------------------------------+
+|  Schedule        [Calendar] [Board]          [+ New task]  ⏻ |
++---------------+----------------------------------------------+
+| Unscheduled   |       Mon    Tue    Wed    Thu    Fri        |
+|               | 08:00                                        |
+| [ Read book ] | 09:00 [Gym ]        [Meeting]                |
+| [ Pay bills ] | 10:00 [    ]                                 |
+| [ Call mom  ] | 11:00        [Study Ts]                      |
+|   ↑ drag me   | 12:00        [        ]                      |
+|   onto the    | 13:00                                        |
+|   calendar    |                                              |
++---------------+----------------------------------------------+
+```
+
+### Mobile and PC
+
+The layout changes with the screen width (Tailwind breakpoints):
+
+|                   | Phone (< 768px)                                                         | Tablet (768–1023px)                   | PC (≥ 1024px)              |
+| ----------------- | ----------------------------------------------------------------------- | ------------------------------------- | -------------------------- |
+| Navigation        | Bottom tab bar (Calendar / Board) + floating "+" button                 | Top bar                               | Top bar                    |
+| Unscheduled tasks | Slide-up drawer (button "Unscheduled (3)")                              | Collapsible sidebar                   | Always-visible sidebar     |
+| Calendar          | Day view by default, swipe or arrows to change day                      | 3-day view                            | Week view                  |
+| Board             | One column at a time, tabs to switch (Todo / Doing / Done)              | Columns side by side, scroll sideways | Three columns side by side |
+| Task form         | Full-screen sheet                                                       | Centered dialog                       | Centered dialog            |
+| Drag and drop     | **Long-press** (about 0.3 s) then drag, so normal scrolling still works | Mouse or touch                        | Mouse                      |
+
+On a phone, a task can also be moved without dragging: open it and change
+its status or time in the form.
+
+```
+Phone                         PC
++------------------+          +-------------------------------------------+
+| Schedule      ⏻  |          | Schedule  [Calendar][Board]  [+ New]   ⏻ |
+| < Tue, Jan 5 >   |          +-----------+-------------------------------+
+| 09:00 [Gym    ]  |          |Unscheduled|  Mon  Tue  Wed  Thu  Fri      |
+| 10:00 [       ]  |          | [Read]    |  [Gym]     [Meet]             |
+| 11:00 [Study  ]  |          | [Bills]   |       [Study]                 |
+|                  |          |           |                               |
+| [Unscheduled (3)]|          |           |                               |
+|              (+) |          |           |                               |
+| [Calendar][Board]|          |           |                               |
++------------------+          +-----------+-------------------------------+
+```
+
+---
+
+## 2. Technology
+
+| Part                 | Choice                                                          | Why                                                                                          |
+| -------------------- | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Frontend             | **React 18 + TypeScript**, built with **Vite**                  | Fast development, typed code                                                                 |
+| Calendar + drag/drop | **FullCalendar** (MIT, free plugins only)                       | Day/week/month views with drag, drop and resize built in                                     |
+| Board drag/drop      | **dnd-kit**                                                     | Modern, light drag-and-drop library for React                                                |
+| UI components        | **shadcn/ui** (built on **Radix UI**) + **Tailwind CSS**        | Ready-made accessible components (buttons, dialogs, forms, drawers), easy to make responsive |
+| Forms                | **React Hook Form** + **Zod**                                   | Simple forms with the same validation rules as the backend                                   |
+| Icons                | **lucide-react**                                                | Clean icon set used by shadcn/ui                                                             |
+| Routing              | **React Router**                                                | Pages: login, calendar, board                                                                |
+| Data fetching        | **TanStack Query**                                              | Caching and automatic refresh after changes                                                  |
+| Backend              | **Node.js 20 + TypeScript + Express**                           | Simple, well-known REST API                                                                  |
+| Validation           | **Zod**                                                         | One schema checks the request data and gives types                                           |
+| ORM                  | **Prisma**                                                      | Type-safe database access and easy migrations                                                |
+| Database             | **PostgreSQL 16**                                               | Reliable and free                                                                            |
+| Auth                 | **JWT** in an httpOnly cookie, passwords hashed with **bcrypt** | Simple and safe for a personal app                                                           |
+| Containers           | **Docker + Docker Compose**                                     | One command starts everything                                                                |
+| Lint / format        | **ESLint + Prettier**                                           | Same code style everywhere                                                                   |
+| Tests (frontend)     | **Vitest + React Testing Library**                              | Fast, works with Vite                                                                        |
+| Tests (backend)      | **Vitest + Supertest**, run against a real PostgreSQL           | Tests the real API and database together                                                     |
+| CI                   | **GitHub Actions**                                              | Runs lint, type check and tests on every push                                                |
+
+---
+
+## 3. Folder structure
+
+One Git repository (a "monorepo") with npm workspaces:
+
+```
+schedule-management/
+├── .github/
+│   ├── workflows/
+│   │   └── ci.yml              # Lint + typecheck + test on every push and PR
+│   └── pull_request_template.md
+├── apps/
+│   ├── api/                    # Backend (Node.js + TypeScript)
+│   │   ├── prisma/
+│   │   │   ├── schema.prisma   # Database tables
+│   │   │   └── migrations/
+│   │   ├── src/
+│   │   │   ├── routes/         # HTTP routes (auth, tasks)
+│   │   │   ├── services/       # Business logic
+│   │   │   ├── middleware/     # Auth check, error handler
+│   │   │   ├── schemas/        # Zod validation
+│   │   │   ├── app.ts          # Express app (used by tests)
+│   │   │   └── server.ts       # Starts the server
+│   │   ├── tests/              # API tests
+│   │   ├── Dockerfile
+│   │   └── package.json
+│   └── web/                    # Frontend (React + TypeScript)
+│       ├── src/
+│       │   ├── api/            # Calls to the backend
+│       │   ├── components/ui/  # shadcn/ui base components
+│       │   ├── components/     # Calendar, Board, TaskForm, Sidebar...
+│       │   ├── pages/          # Login, Calendar, Board
+│       │   ├── hooks/
+│       │   └── main.tsx
+│       ├── tests/
+│       ├── nginx.conf          # Serves the built app in Docker
+│       ├── Dockerfile
+│       └── package.json
+├── docker-compose.yml          # db + api + web
+├── docker-compose.dev.yml      # Development mode with hot reload
+├── .env.example                # Example settings (copy to .env)
+├── .eslintrc.cjs
+├── .prettierrc
+├── .gitignore
+├── package.json                # Workspace root, shared scripts
+└── README.md
+```
+
+---
+
+## 3b. System design rules
+
+These rules keep the code organized. Every Pull Request must follow them.
+
+### Overall
+
+```
+Browser (React SPA)
+   │  HTTPS, JSON, cookie "token"
+   ▼
+nginx (web container) ── /api/* ──► Express API (api container) ──► PostgreSQL (db container)
+```
+
+- The frontend and backend talk **only** through the REST API in section 5.
+- Request and response shapes are checked with **Zod** on the backend.
+- All dates are sent as ISO-8601 UTC strings. The browser shows them in the user's local time.
+
+### Backend rules (layers)
+
+```
+routes/  →  services/  →  Prisma (db.ts)  →  PostgreSQL
+   ↑            ↑
+schemas/    middleware/
+```
+
+| Layer         | May do                                                                             | Must not do                        |
+| ------------- | ---------------------------------------------------------------------------------- | ---------------------------------- |
+| `routes/`     | Read the request, validate it with a Zod schema, call a service, send the response | Use Prisma, contain business rules |
+| `services/`   | Business rules (time checks, ownership), use Prisma                                | Know about `req`/`res`             |
+| `schemas/`    | Zod schemas for request bodies and queries                                         | Anything else                      |
+| `middleware/` | Auth check, error handling                                                         | Business rules                     |
+
+- Errors: throw `HttpError(status, message)`. One error handler turns every error into `{ "error": "..." }`.
+- Every service function takes `userId` first, so a user can only touch their own data.
+- Never send the password hash to the client.
+- Every new route needs tests (Supertest + real database).
+
+### Frontend rules
+
+```
+pages/  →  components/  →  hooks/  →  api/  →  fetch("/api/...")
+```
+
+| Folder           | Purpose                                                                                      |
+| ---------------- | -------------------------------------------------------------------------------------------- |
+| `pages/`         | One file per screen (route). Puts components together.                                       |
+| `components/ui/` | shadcn/ui base components (Button, Dialog, Sheet, Input...). Do not put business logic here. |
+| `components/`    | App components (CalendarView, Board, TaskForm...).                                           |
+| `hooks/`         | TanStack Query hooks (`useTaskList`, `useUpdateTask`...). The only place that calls `api/`.  |
+| `api/`           | Plain functions that call the backend. The only place that calls `fetch`.                    |
+| `types.ts`       | Shared TypeScript types (`Task`, `User`...).                                                 |
+
+- Server data lives in TanStack Query. No copying it into `useState`.
+- Style with Tailwind classes, **mobile first** (write the phone style, then add `md:` and `lg:` for bigger screens).
+- Use shadcn/ui components instead of writing new buttons and dialogs.
+- Every component that changes data needs a test (Vitest + React Testing Library).
+
+### Naming
+
+- Files: components `PascalCase.tsx`, everything else `camelCase.ts`.
+- Database tables and fields: `PascalCase` models, `camelCase` fields (Prisma default).
+- API paths: lowercase, plural nouns (`/api/tasks`).
+
+---
+
+## 4. Database
+
+```
+User                         Task
+-----------                  ----------------------------
+id          (uuid)           id           (uuid)
+email       (unique)         userId       → User.id
+password    (hashed)         title
+name                         description  (optional)
+createdAt                    color
+                             priority     LOW | MEDIUM | HIGH
+                             status       TODO | DOING | DONE
+                             labels       text[]  e.g. ["study","document"]
+                             startAt      (empty = unscheduled)
+                             endAt        (empty = unscheduled)
+                             createdAt, updatedAt
+```
+
+Labels are stored as a PostgreSQL text array (`String[]` in Prisma): lowercase, trimmed,
+1–30 characters each, no duplicates, at most 10 per task. Labels have no colors in
+the first version.
+
+A task with no `startAt` shows in the "Unscheduled" sidebar. Dropping it on the
+calendar sets `startAt` and `endAt`.
+
+---
+
+## 5. API
+
+All task routes need you to be logged in. You can only see your own tasks.
+
+| Method | Path                           | What it does                                                                                   |
+| ------ | ------------------------------ | ---------------------------------------------------------------------------------------------- |
+| POST   | `/api/auth/register`           | Create an account                                                                              |
+| POST   | `/api/auth/login`              | Log in                                                                                         |
+| POST   | `/api/auth/logout`             | Log out                                                                                        |
+| GET    | `/api/auth/me`                 | Who am I                                                                                       |
+| GET    | `/api/tasks?from=&to=&labels=` | List tasks (optional date range; `labels=study,document` keeps tasks with any of those labels) |
+| GET    | `/api/labels`                  | All labels you have used, A–Z (for suggestions and filter chips)                               |
+| GET    | `/api/tasks/unscheduled`       | Tasks without a time                                                                           |
+| POST   | `/api/tasks`                   | Create a task                                                                                  |
+| PATCH  | `/api/tasks/:id`               | Update a task (used by drag/drop, resize, status change)                                       |
+| DELETE | `/api/tasks/:id`               | Delete a task                                                                                  |
+| GET    | `/api/health`                  | Health check (used by Docker)                                                                  |
+
+---
+
+## 6. Running it
+
+### With Docker (recommended)
+
+```bash
+cp .env.example .env          # then edit the passwords/secrets
+docker compose up --build
+```
+
+- App: http://localhost:8080
+- API: http://localhost:3000/api
+- Database: localhost:5432
+
+Database migrations run automatically when the API container starts.
+
+### Development mode (hot reload)
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up
+```
+
+### Useful commands
+
+```bash
+npm install            # install everything
+npm run lint           # check code style
+npm run typecheck      # check TypeScript types
+npm run test           # run all tests
+npm run test -w apps/api
+npm run test -w apps/web
+```
+
+---
+
+## 7. Git workflow: GitHub Flow
+
+We use **GitHub Flow**. It is simple:
+
+1. `main` is always working and ready to run.
+2. For every change, create a new branch from `main`:
+   ```bash
+   git checkout main
+   git pull
+   git checkout -b feature/drag-drop-calendar
+   ```
+   Branch names: `feature/...`, `fix/...`, `chore/...`, `docs/...`
+3. Commit often with clear messages, for example `feat: drag task onto calendar`.
+4. Push the branch: `git push -u origin feature/drag-drop-calendar`
+   → **GitHub Actions runs the checks automatically.**
+5. Open a **Pull Request** to `main`.
+6. When all checks are green (and after review), merge into `main`.
+7. Delete the branch.
+
+```
+main  ──●────────────●─────────────●──────
+         \          / (merge PR)  /
+feature   ●──●──●──●             /
+                                /
+fix                     ●──●───●
+```
+
+### Protecting `main` (set once on GitHub)
+
+Settings → Branches → Add rule for `main`:
+
+- ✅ Require a pull request before merging
+- ✅ Require status checks to pass (select the CI jobs below)
+- ✅ Do not allow direct pushes
+
+---
+
+## 8. Automatic checks (CI)
+
+File: `.github/workflows/ci.yml`
+
+Runs **on every push to any branch** and **on every Pull Request to `main`**.
+
+| Job            | What it does                                                                                                         |
+| -------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `lint`         | ESLint + Prettier check on frontend and backend                                                                      |
+| `typecheck`    | `tsc --noEmit` on frontend and backend                                                                               |
+| `test-web`     | Frontend tests (Vitest)                                                                                              |
+| `test-api`     | Starts a real **PostgreSQL** service container, runs Prisma migrations, then runs backend tests (Vitest + Supertest) |
+| `docker-build` | Checks that both Docker images build                                                                                 |
+
+If any job fails, the Pull Request cannot be merged.
+
+Optional: a local **pre-commit hook** (Husky + lint-staged) runs lint and format
+on changed files before each commit, so problems are caught before you push.
+
+---
+
+## 9. Tests planned
+
+**Backend**
+
+- Register, login, logout, wrong password
+- Cannot access tasks without logging in
+- Create / list / update / delete a task
+- A user cannot see or change another user's task
+- Validation: end time must be after start time, title required
+- Date range filter returns the right tasks
+- Labels are saved lowercase, trimmed, without duplicates; more than 10 is rejected
+- Label filter returns tasks having any of the given labels
+- `/api/labels` returns only your own labels
+
+**Frontend**
+
+- Login form works and shows errors
+- Task form creates a task
+- Calendar shows tasks in the right place
+- Dragging or resizing calls the update API
+- Board moves a card to another status column
+- Task form adds and removes labels; label chips filter the list
+- Phone layout: bottom tab bar and drawer show on small screens, sidebar on large screens
+
+---
+
+## 10. Decisions
+
+1. **Login:** yes, email and password login.
+2. **ORM:** Prisma.
+3. **Board view:** yes, Kanban board together with the calendar.
+4. **GitHub:** https://github.com/vandong1906/schedule-management
+5. **Labels:** free-text labels stored as an array on each task; no label colors for now.
