@@ -301,6 +301,7 @@ npm install            # install this project's packages
 npm run lint           # check code style
 npm run typecheck      # check TypeScript types
 npm run test           # run this project's tests
+cp .env.test.example .env.test   # backend only, once: tests use a separate schedule_test database
 ```
 
 ---

@@ -1,6 +1,7 @@
 import cookieParser from 'cookie-parser';
 import express from 'express';
 import { errorHandler, notFound } from './middleware/error.js';
+import { authRouter } from './routes/auth.js';
 import { healthRouter } from './routes/health.js';
 
 export function createApp(): express.Express {
@@ -10,6 +11,7 @@ export function createApp(): express.Express {
   app.use(cookieParser());
 
   app.use('/api/health', healthRouter);
+  app.use('/api/auth', authRouter);
 
   app.use('/api', notFound);
   app.use(errorHandler);
