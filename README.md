@@ -103,7 +103,7 @@ Phone                         PC
 
 ## 3. Folder structure
 
-One Git repository with three independent folders. `BE/` and `FE/` each have their own
+One Git repository with three independent folders. `backend/` and `frontend/` each have their own
 `package.json`, lockfile, lint, TypeScript and Prettier settings. They do not share code or tooling.
 
 ```
@@ -112,7 +112,7 @@ schedule-management/
 │   ├── workflows/
 │   │   └── ci.yml              # Lint + typecheck + test on every push and PR
 │   └── pull_request_template.md
-├── BE/                         # Backend (Node.js + TypeScript), independent project
+├── backend/                    # Backend (Node.js + TypeScript), independent project
 │   ├── prisma/
 │   │   ├── schema.prisma       # Database tables
 │   │   └── migrations/
@@ -129,7 +129,7 @@ schedule-management/
 │   ├── .prettierrc
 │   ├── .env.example            # Settings for running the API outside Docker
 │   └── package.json
-├── FE/                         # Frontend (React + TypeScript), independent project
+├── frontend/                   # Frontend (React + TypeScript), independent project
 │   ├── src/
 │   │   ├── api/                # Calls to the backend
 │   │   ├── components/ui/      # shadcn/ui base components
@@ -293,10 +293,10 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml up
 
 ### Useful commands
 
-Run these inside `BE/` or `FE/` (each folder is its own project):
+Run these inside `backend/` or `frontend/` (each folder is its own project):
 
 ```bash
-cd BE                  # or: cd FE
+cd backend             # or: cd frontend
 npm install            # install this project's packages
 npm run lint           # check code style
 npm run typecheck      # check TypeScript types

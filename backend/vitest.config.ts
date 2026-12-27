@@ -1,4 +1,4 @@
-import 'dotenv/config'; // load BE/.env so tests use the same DATABASE_URL as Prisma
+import 'dotenv/config'; // load backend/.env so tests use the same DATABASE_URL as Prisma
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
