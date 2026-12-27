@@ -1,3 +1,7 @@
+import { Board } from '@/components/Board';
+import { useLabelFilterParam } from '@/hooks/useLabelFilterParam';
+
 export function BoardPage() {
-  return <h1 className="text-xl font-semibold">Board</h1>;
+  const [labels, setLabels] = useLabelFilterParam();
+  return <Board labels={labels} onLabelsChange={setLabels} />;
 }
