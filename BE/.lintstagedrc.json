@@ -1,0 +1,4 @@
+{
+  "*.ts": ["npm --prefix BE exec -- eslint --fix", "npm --prefix BE exec -- prettier --write"],
+  "*.{json,md,yml,yaml}": ["npm --prefix BE exec -- prettier --write"]
+}

@@ -103,7 +103,8 @@ Phone                         PC
 
 ## 3. Folder structure
 
-One Git repository (a "monorepo") with npm workspaces:
+One Git repository with three independent folders. `BE/` and `FE/` each have their own
+`package.json`, lockfile, lint, TypeScript and Prettier settings. They do not share code or tooling.
 
 ```
 schedule-management/
@@ -111,40 +112,45 @@ schedule-management/
 │   ├── workflows/
 │   │   └── ci.yml              # Lint + typecheck + test on every push and PR
 │   └── pull_request_template.md
-├── apps/
-│   ├── api/                    # Backend (Node.js + TypeScript)
-│   │   ├── prisma/
-│   │   │   ├── schema.prisma   # Database tables
-│   │   │   └── migrations/
-│   │   ├── src/
-│   │   │   ├── routes/         # HTTP routes (auth, tasks)
-│   │   │   ├── services/       # Business logic
-│   │   │   ├── middleware/     # Auth check, error handler
-│   │   │   ├── schemas/        # Zod validation
-│   │   │   ├── app.ts          # Express app (used by tests)
-│   │   │   └── server.ts       # Starts the server
-│   │   ├── tests/              # API tests
-│   │   ├── Dockerfile
-│   │   └── package.json
-│   └── web/                    # Frontend (React + TypeScript)
-│       ├── src/
-│       │   ├── api/            # Calls to the backend
-│       │   ├── components/ui/  # shadcn/ui base components
-│       │   ├── components/     # Calendar, Board, TaskForm, Sidebar...
-│       │   ├── pages/          # Login, Calendar, Board
-│       │   ├── hooks/
-│       │   └── main.tsx
-│       ├── tests/
-│       ├── nginx.conf          # Serves the built app in Docker
-│       ├── Dockerfile
-│       └── package.json
-├── docker-compose.yml          # db + api + web
-├── docker-compose.dev.yml      # Development mode with hot reload
-├── .env.example                # Example settings (copy to .env)
-├── .eslintrc.cjs
-├── .prettierrc
+├── BE/                         # Backend (Node.js + TypeScript), independent project
+│   ├── prisma/
+│   │   ├── schema.prisma       # Database tables
+│   │   └── migrations/
+│   ├── src/
+│   │   ├── routes/             # HTTP routes (auth, tasks)
+│   │   ├── services/           # Business logic
+│   │   ├── middleware/         # Auth check, error handler
+│   │   ├── schemas/            # Zod validation
+│   │   ├── app.ts              # Express app (used by tests)
+│   │   └── server.ts           # Starts the server
+│   ├── tests/                  # API tests
+│   ├── eslint.config.js
+│   ├── tsconfig.json
+│   ├── .prettierrc
+│   ├── .env.example            # Settings for running the API outside Docker
+│   └── package.json
+├── FE/                         # Frontend (React + TypeScript), independent project
+│   ├── src/
+│   │   ├── api/                # Calls to the backend
+│   │   ├── components/ui/      # shadcn/ui base components
+│   │   ├── components/         # Calendar, Board, TaskForm, Sidebar...
+│   │   ├── pages/              # Login, Calendar, Board
+│   │   ├── hooks/
+│   │   └── main.tsx
+│   ├── tests/
+│   ├── eslint.config.js
+│   ├── tsconfig.json
+│   ├── .prettierrc
+│   └── package.json
+├── docker/                     # Everything needed to run the system in Docker
+│   ├── docker-compose.yml      # db + api + web
+│   ├── docker-compose.dev.yml  # Development mode with hot reload
+│   ├── api.Dockerfile
+│   ├── api-entrypoint.sh       # Runs migrations, then starts the API
+│   ├── web.Dockerfile
+│   ├── nginx.conf              # Serves the built app in Docker
+│   └── .env.example            # Example settings (copy to docker/.env)
 ├── .gitignore
-├── package.json                # Workspace root, shared scripts
 └── README.md
 ```
 
@@ -267,6 +273,7 @@ All task routes need you to be logged in. You can only see your own tasks.
 ### With Docker (recommended)
 
 ```bash
+cd docker
 cp .env.example .env          # then edit the passwords/secrets
 docker compose up --build
 ```
@@ -280,18 +287,20 @@ Database migrations run automatically when the API container starts.
 ### Development mode (hot reload)
 
 ```bash
+cd docker
 docker compose -f docker-compose.yml -f docker-compose.dev.yml up
 ```
 
 ### Useful commands
 
+Run these inside `BE/` or `FE/` (each folder is its own project):
+
 ```bash
-npm install            # install everything
+cd BE                  # or: cd FE
+npm install            # install this project's packages
 npm run lint           # check code style
 npm run typecheck      # check TypeScript types
-npm run test           # run all tests
-npm run test -w apps/api
-npm run test -w apps/web
+npm run test           # run this project's tests
 ```
 
 ---
