@@ -7,7 +7,7 @@ services:
       POSTGRES_PASSWORD: '${POSTGRES_PASSWORD:?copy docker/.env.example to docker/.env}'
       POSTGRES_DB: '${POSTGRES_DB:?copy docker/.env.example to docker/.env}'
     ports:
-      - '5432:5432'
+      - '127.0.0.1:5432:5432' # this computer only
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -30,7 +30,7 @@ services:
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
       PORT: 3000
     ports:
-      - '3000:3000'
+      - '127.0.0.1:3000:3000' # this computer only; other devices go through web
     depends_on:
       db:
         condition: service_healthy

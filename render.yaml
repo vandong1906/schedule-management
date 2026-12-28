@@ -1,0 +1,26 @@
+# Render Blueprint: the API and its database. The frontend is hosted on Vercel.
+services:
+  - type: web
+    name: schedule-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./docker/api.Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: schedule-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: COOKIE_SECURE
+        value: 'true'
+
+databases:
+  - name: schedule-db
+    plan: free # Render deletes free databases about 44 days after creation
+    region: singapore
+    postgresMajorVersion: '16'
+    ipAllowList: [] # only reachable from inside Render
