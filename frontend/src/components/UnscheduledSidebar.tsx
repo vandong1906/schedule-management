@@ -35,7 +35,7 @@ function UnscheduledList({ tasks, onSelect }: { tasks: Task[]; onSelect: (task: 
       {tasks.map((task) => (
         <li
           key={task.id}
-          className="unscheduled-item cursor-grab rounded-md border-l-4 bg-card shadow-xs"
+          className="unscheduled-item cursor-pointer rounded-md border-l-4 bg-card shadow-xs"
           style={{ borderLeftColor: PRIORITY_COLOR[task.priority] }}
           data-task-id={task.id}
           data-title={task.title}
