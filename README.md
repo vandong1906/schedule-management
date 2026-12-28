@@ -127,7 +127,7 @@ schedule-management/
 │   ├── eslint.config.js
 │   ├── tsconfig.json
 │   ├── .prettierrc
-│   ├── .env.example            # Settings for running the API outside Docker
+│   ├── .env.example            # Only needed to run the API without Docker
 │   └── package.json
 ├── frontend/                   # Frontend (React + TypeScript), independent project
 │   ├── src/
@@ -312,7 +312,7 @@ npm install            # install this project's packages
 npm run lint           # check code style
 npm run typecheck      # check TypeScript types
 npm run test           # run this project's tests
-cp .env.test.example .env.test   # backend only, once: tests use a separate schedule_test database
+                       # (backend tests need the db running; they use their own schedule_test database)
 ```
 
 ---

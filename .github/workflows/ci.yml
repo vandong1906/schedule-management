@@ -102,7 +102,7 @@ jobs:
           cache: npm
           cache-dependency-path: backend/package-lock.json
       - run: npm ci
-      - run: npm test # pretest runs the migrations
+      - run: npm test # runs the migrations first
 
   docker-build:
     runs-on: ubuntu-latest

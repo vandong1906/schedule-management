@@ -1,10 +1,8 @@
-import { config as loadEnv } from 'dotenv';
 import { defineConfig } from 'vitest/config';
 
-// Tests run against their own database (backend/.env.test), never the dev one.
-// override:false means a DATABASE_URL already in the environment (e.g. CI) wins.
-loadEnv({ path: '.env.test', override: false, quiet: true });
-// Fallback so config.ts can load with no .env.test (e.g. CI); set before any import of config.
+// Tests wipe their database, so they use their own (schedule_test), never the dev one from .env.
+// Values already in the environment (e.g. CI) win. Set before any import of config.
+process.env.DATABASE_URL ??= 'postgresql://schedule:schedule@localhost:5432/schedule_test';
 process.env.JWT_SECRET ??= 'test-secret';
 
 export default defineConfig({
@@ -12,6 +10,7 @@ export default defineConfig({
   test: {
     environment: 'node',
     fileParallelism: false,
+    globalSetup: ['tests/migrate.ts'],
     setupFiles: ['tests/setup.ts'],
   },
 });
