@@ -5,6 +5,7 @@ import FullCalendar from '@fullcalendar/react';
 import timeGridPlugin from '@fullcalendar/timegrid';
 import type {
   DatesSetArg,
+  DayHeaderContentArg,
   EventClickArg,
   EventContentArg,
   EventDropArg,
@@ -25,22 +26,22 @@ import {
 import { useBreakpoint, type Breakpoint } from '@/hooks/useMediaQuery';
 import { useTaskList, useUpdateTask } from '@/hooks/useTasks';
 import { errorMessage } from '@/lib/errors';
+import { cn } from '@/lib/utils';
 import type { Task, TaskInput } from '@/types';
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 const MAX_BADGES = 2;
+const TIME_FORMAT = { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' } as const;
 
 const VIEWS = [
   { value: 'dayGridMonth', label: 'Month' },
   { value: 'timeGridWeek', label: 'Week' },
-  { value: 'timeGridThreeDay', label: '3 days' },
   { value: 'timeGridDay', label: 'Day' },
 ];
 
 export function initialViewFor(breakpoint: Breakpoint): string {
-  if (breakpoint === 'mobile') return 'timeGridDay';
-  return breakpoint === 'tablet' ? 'timeGridThreeDay' : 'timeGridWeek';
+  return breakpoint === 'mobile' ? 'timeGridDay' : 'timeGridWeek';
 }
 
 interface EventTimes {
@@ -49,10 +50,18 @@ interface EventTimes {
   allDay: boolean;
 }
 
+function nextDay(date: Date): Date {
+  const next = new Date(date);
+  next.setDate(next.getDate() + 1);
+  return next;
+}
+
 /** New `startAt`/`endAt` (ISO UTC) for a dragged, resized or dropped event. */
 export function toPatchFromEventChange(event: EventTimes): { startAt: string; endAt: string } {
   if (!event.start) throw new Error('Event has no start');
-  const end = event.end ?? new Date(event.start.getTime() + (event.allDay ? DAY : HOUR));
+  let end = event.end ?? new Date(event.start.getTime() + HOUR);
+  // Sidebar items carry a 1 hour duration; dropped on a day, they take the whole day.
+  if (event.allDay && end < nextDay(event.start)) end = nextDay(event.start);
   return { startAt: event.start.toISOString(), endAt: end.toISOString() };
 }
 
@@ -71,7 +80,13 @@ export async function handleEventChange(
   }
 }
 
-function toEvents(tasks: Task[]): EventInput[] {
+/** The API has no all-day flag: a task from midnight to midnight is an all-day task. */
+function isAllDay(start: Date, end: Date): boolean {
+  const isMidnight = (d: Date) => d.getHours() === 0 && d.getMinutes() === 0;
+  return isMidnight(start) && isMidnight(end) && end > start;
+}
+
+export function toEvents(tasks: Task[]): EventInput[] {
   return tasks
     .filter((t) => t.startAt && t.endAt)
     .map((t) => ({
@@ -79,6 +94,7 @@ function toEvents(tasks: Task[]): EventInput[] {
       title: t.title,
       start: t.startAt!,
       end: t.endAt!,
+      allDay: isAllDay(new Date(t.startAt!), new Date(t.endAt!)),
       backgroundColor: t.color,
       borderColor: t.color,
       classNames: t.status === 'DONE' ? ['opacity-50'] : [],
@@ -91,6 +107,7 @@ function renderEventContent(arg: EventContentArg) {
   return (
     <div className="flex min-w-0 flex-col gap-0.5 overflow-hidden px-1 text-xs">
       <span className="truncate font-medium">{arg.event.title}</span>
+      {arg.timeText && <span className="truncate text-[11px] opacity-90">{arg.timeText}</span>}
       {labels.length > 0 && (
         <span className="flex flex-wrap gap-0.5">
           {labels.slice(0, MAX_BADGES).map((l) => (
@@ -103,6 +120,29 @@ function renderEventContent(arg: EventContentArg) {
               +{labels.length - MAX_BADGES}
             </Badge>
           )}
+        </span>
+      )}
+    </div>
+  );
+}
+
+/** "MON" over a big "28"; month view shows only the weekday, as its cells have the dates. */
+function renderDayHeader(arg: DayHeaderContentArg) {
+  const weekday = arg.date.toLocaleDateString('en-US', { weekday: 'short' });
+  const isMonth = arg.view.type === 'dayGridMonth';
+  return (
+    <div className="flex flex-col items-center gap-1 py-1.5">
+      <span className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
+        {weekday}
+      </span>
+      {!isMonth && (
+        <span
+          className={cn(
+            'flex size-8 items-center justify-center rounded-full text-lg font-semibold',
+            arg.isToday && 'bg-primary text-primary-foreground',
+          )}
+        >
+          {arg.date.getDate()}
         </span>
       )}
     </div>
@@ -179,25 +219,29 @@ export function CalendarView({ labels, onLabelsChange }: CalendarViewProps) {
         ref={calendarRef}
         plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
         initialView={initialViewFor(breakpoint)}
-        views={{ timeGridThreeDay: { type: 'timeGrid', duration: { days: 3 } } }}
         headerToolbar={
           isPhone
             ? { left: 'prev', center: 'title', right: 'next' }
             : {
                 left: 'prev,next today',
                 center: 'title',
-                right: 'dayGridMonth,timeGridWeek,timeGridThreeDay,timeGridDay',
+                right: 'dayGridMonth,timeGridWeek,timeGridDay',
               }
         }
-        buttonText={{ timeGridThreeDay: '3 days' }}
-        height={isPhone ? 'auto' : 'calc(100svh - 12rem)'}
+        buttonText={{ today: 'Today', month: 'Month', week: 'Week', day: 'Day' }}
+        height={isPhone ? 'calc(100svh - 18rem)' : 'calc(100svh - 12rem)'}
         longPressDelay={300}
         eventLongPressDelay={300}
         selectLongPressDelay={300}
         editable
         droppable
         nowIndicator
-        slotMinTime="06:00:00"
+        scrollTime="07:00:00"
+        allDayText="All day"
+        slotLabelFormat={TIME_FORMAT}
+        eventTimeFormat={TIME_FORMAT}
+        eventDisplay="block"
+        dayHeaderContent={renderDayHeader}
         events={events}
         eventContent={renderEventContent}
         datesSet={onDatesSet}

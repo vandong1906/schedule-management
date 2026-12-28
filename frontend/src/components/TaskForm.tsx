@@ -32,6 +32,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useLabels } from '@/hooks/useLabels';
 import { useIsMobile } from '@/hooks/useMediaQuery';
 import { useCreateTask, useDeleteTask, useUpdateTask } from '@/hooks/useTasks';
+import { confirmDelete, isConfirmOpen } from '@/lib/confirm';
 import { errorMessage } from '@/lib/errors';
 import { isoToLocalInput, localInputToIso } from '@/lib/datetime';
 import type { Task } from '@/types';
@@ -143,9 +144,10 @@ function TaskFormBody({ task, onClose }: TaskFormProps) {
     );
   });
 
-  function onDelete() {
-    if (task && window.confirm('Delete this task?')) {
-      void run(() => remove.mutateAsync(task.id), 'Task deleted');
+  async function onDelete(button: HTMLElement) {
+    const dialog = button.closest<HTMLElement>('[role=dialog]');
+    if (task && (await confirmDelete('Delete this task?', dialog))) {
+      await run(() => remove.mutateAsync(task.id), 'Task deleted');
     }
   }
 
@@ -224,7 +226,11 @@ function TaskFormBody({ task, onClose }: TaskFormProps) {
       )}
       <div className="flex justify-between gap-2">
         {task ? (
-          <Button type="button" variant="destructive" onClick={onDelete}>
+          <Button
+            type="button"
+            variant="destructive"
+            onClick={(e) => void onDelete(e.currentTarget)}
+          >
             Delete
           </Button>
         ) : (
@@ -250,11 +256,19 @@ export function TaskForm({ task, onClose }: TaskFormProps) {
   const onOpenChange = (open: boolean) => {
     if (!open) onClose();
   };
+  // Escape closes the delete popup first, not the form behind it.
+  const onEscapeKeyDown = (event: KeyboardEvent) => {
+    if (isConfirmOpen()) event.preventDefault();
+  };
 
   if (isMobile) {
     return (
       <Sheet open onOpenChange={onOpenChange}>
-        <SheetContent side="bottom" className="data-[side=bottom]:h-full">
+        <SheetContent
+          side="bottom"
+          className="data-[side=bottom]:h-full"
+          onEscapeKeyDown={onEscapeKeyDown}
+        >
           <SheetHeader>
             <SheetTitle>{title}</SheetTitle>
             <SheetDescription className="sr-only">{description}</SheetDescription>
@@ -266,7 +280,10 @@ export function TaskForm({ task, onClose }: TaskFormProps) {
   }
   return (
     <Dialog open onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto p-6 sm:max-w-2xl">
+      <DialogContent
+        className="max-h-[90vh] overflow-y-auto p-6 sm:max-w-2xl"
+        onEscapeKeyDown={onEscapeKeyDown}
+      >
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription className="sr-only">{description}</DialogDescription>

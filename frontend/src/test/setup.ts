@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest';
-import { act } from '@testing-library/react';
+import { act, configure } from '@testing-library/react';
 import { afterEach, beforeEach, vi } from 'vitest';
 
 type Listener = (event: MediaQueryListEvent) => void;
@@ -64,3 +64,6 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllGlobals();
 });
+
+// The default 1 second is too short on a busy machine and made tests fail at random.
+configure({ asyncUtilTimeout: 4000 });

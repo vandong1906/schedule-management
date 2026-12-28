@@ -112,16 +112,25 @@ describe('TaskForm', () => {
   });
 
   it('edit mode is prefilled and deletes after confirm', async () => {
-    vi.stubGlobal(
-      'confirm',
-      vi.fn(() => true),
-    );
     const onClose = vi.fn();
     renderWithProviders(<TaskForm task={task} onClose={onClose} />);
     expect(await screen.findByLabelText('Title')).toHaveValue('Existing');
     await userEvent.click(screen.getByRole('button', { name: 'Delete' }));
+    expect(await screen.findByText('Delete this task?')).toBeInTheDocument();
+    expect(mutationCalls('DELETE')).toHaveLength(0);
+    await userEvent.click(screen.getByText('Yes, delete it'));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(mutationCalls('DELETE')[0]![0]).toBe('/api/tasks/t1');
+  });
+
+  it('keeps the task and the form open when the delete popup is cancelled', async () => {
+    const onClose = vi.fn();
+    renderWithProviders(<TaskForm task={task} onClose={onClose} />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete' }));
+    await userEvent.click(await screen.findByText('Keep it'));
+    await waitFor(() => expect(screen.queryByText('Delete this task?')).not.toBeInTheDocument());
+    expect(mutationCalls('DELETE')).toHaveLength(0);
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   it('edit mode converts stored ISO back to local datetime-local values', async () => {
