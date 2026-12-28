@@ -4,6 +4,9 @@ A personal app for planning your time. You create tasks and drag them onto a
 calendar, or to another day. Click a task to change its time.
 Everything runs in Docker with one command.
 
+**New here?** Read [System design and flows](docs/SYSTEM_DESIGN.md): how the parts work
+together, with diagrams and exercises to try.
+
 ---
 
 ## 1. Features (first version)
@@ -19,8 +22,7 @@ Everything runs in Docker with one command.
 | Board view      | A Kanban board (Todo / Doing / Done). Drag cards between columns to change status                                                                     |
 | Edit and delete | Click a task to open a form for editing or deleting it                                                                                                |
 | Login           | Simple email and password login, so your data stays private                                                                                           |
-
-| Mobile and PC | Works on phones, tablets and computers (see "Mobile and PC" below) |
+| Mobile and PC   | Works on phones, tablets and computers (see "Mobile and PC" below)                                                                                    |
 
 **Not in the first version** (can be added later): sharing with other people,
 repeating tasks (for example "every Monday"), reminders by email or push
@@ -80,7 +82,7 @@ Phone                         PC
 
 | Part                 | Choice                                                          | Why                                                                                          |
 | -------------------- | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Frontend             | **React 18 + TypeScript**, built with **Vite**                  | Fast development, typed code                                                                 |
+| Frontend             | **React 19 + TypeScript**, built with **Vite**                  | Fast development, typed code                                                                 |
 | Calendar + drag/drop | **FullCalendar** (MIT, free plugins only)                       | Day/week/month views with drag and drop built in                                             |
 | Board drag/drop      | **dnd-kit**                                                     | Modern, light drag-and-drop library for React                                                |
 | UI components        | **shadcn/ui** (built on **Radix UI**) + **Tailwind CSS**        | Ready-made accessible components (buttons, dialogs, forms, drawers), easy to make responsive |
@@ -88,7 +90,7 @@ Phone                         PC
 | Icons                | **lucide-react**                                                | Clean icon set used by shadcn/ui                                                             |
 | Routing              | **React Router**                                                | Pages: login, calendar, board                                                                |
 | Data fetching        | **TanStack Query**                                              | Caching and automatic refresh after changes                                                  |
-| Backend              | **Node.js 20 + TypeScript + Express**                           | Simple, well-known REST API                                                                  |
+| Backend              | **Node.js 22 + TypeScript + Express**                           | Simple, well-known REST API                                                                  |
 | Validation           | **Zod**                                                         | One schema checks the request data and gives types                                           |
 | ORM                  | **Prisma**                                                      | Type-safe database access and easy migrations                                                |
 | Database             | **PostgreSQL 16**                                               | Reliable and free                                                                            |
