@@ -17,6 +17,13 @@ export async function listUnscheduled(): Promise<Task[]> {
   return tasks;
 }
 
+export async function searchTasks(text: string): Promise<Task[]> {
+  const { tasks } = await apiFetch<{ tasks: Task[] }>(
+    `/tasks/search?q=${encodeURIComponent(text)}`,
+  );
+  return tasks;
+}
+
 export async function createTask(input: TaskInput): Promise<Task> {
   const { task } = await apiFetch<{ task: Task }>('/tasks', {
     method: 'POST',
