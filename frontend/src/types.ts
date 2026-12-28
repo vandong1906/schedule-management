@@ -21,7 +21,6 @@ export interface Task {
   updatedAt: string;
 }
 
-/** Body for creating a task; every field except `title` is optional. Also used (partial) for patches. */
 export interface TaskInput {
   title: string;
   description?: string | null;

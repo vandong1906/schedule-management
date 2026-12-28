@@ -48,7 +48,6 @@ function overlaps(task: Task, range: TaskQuery): boolean {
   return true;
 }
 
-/** Whether `task` belongs in the cached list stored under `key`. */
 function belongsTo(task: Task, key: readonly unknown[]): boolean {
   const scope = key[1];
   if (scope === 'unscheduled') return task.startAt === null;

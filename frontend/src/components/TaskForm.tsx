@@ -264,7 +264,6 @@ export function TaskForm({ task, onClose }: TaskFormProps) {
   const onOpenChange = (open: boolean) => {
     if (!open) onClose();
   };
-  // Escape closes the delete popup first, not the form behind it.
   const onEscapeKeyDown = (event: KeyboardEvent) => {
     if (isConfirmOpen()) event.preventDefault();
   };

@@ -1,7 +1,6 @@
 import { useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
-/** Label filter selection kept in the URL as `?labels=study,document`. */
 export function useLabelFilterParam(): [string[], (labels: string[]) => void] {
   const [params, setParams] = useSearchParams();
   const raw = params.get('labels');

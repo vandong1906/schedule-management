@@ -1,6 +1,5 @@
 import type { Priority } from '@/types';
 
-/** A task's color comes from its priority. All three are dark enough for white text. */
 export const PRIORITY_COLOR: Record<Priority, string> = {
   HIGH: '#dc2626',
   MEDIUM: '#b45309',
