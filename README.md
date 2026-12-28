@@ -103,7 +103,8 @@ Phone                         PC
 
 ## 3. Folder structure
 
-One Git repository (a "monorepo") with npm workspaces:
+One Git repository with three independent folders. `backend/` and `frontend/` each have their own
+`package.json`, lockfile, lint, TypeScript and Prettier settings. They do not share code or tooling.
 
 ```
 schedule-management/
@@ -111,40 +112,48 @@ schedule-management/
 │   ├── workflows/
 │   │   └── ci.yml              # Lint + typecheck + test on every push and PR
 │   └── pull_request_template.md
-├── apps/
-│   ├── api/                    # Backend (Node.js + TypeScript)
-│   │   ├── prisma/
-│   │   │   ├── schema.prisma   # Database tables
-│   │   │   └── migrations/
-│   │   ├── src/
-│   │   │   ├── routes/         # HTTP routes (auth, tasks)
-│   │   │   ├── services/       # Business logic
-│   │   │   ├── middleware/     # Auth check, error handler
-│   │   │   ├── schemas/        # Zod validation
-│   │   │   ├── app.ts          # Express app (used by tests)
-│   │   │   └── server.ts       # Starts the server
-│   │   ├── tests/              # API tests
-│   │   ├── Dockerfile
-│   │   └── package.json
-│   └── web/                    # Frontend (React + TypeScript)
-│       ├── src/
-│       │   ├── api/            # Calls to the backend
-│       │   ├── components/ui/  # shadcn/ui base components
-│       │   ├── components/     # Calendar, Board, TaskForm, Sidebar...
-│       │   ├── pages/          # Login, Calendar, Board
-│       │   ├── hooks/
-│       │   └── main.tsx
-│       ├── tests/
-│       ├── nginx.conf          # Serves the built app in Docker
-│       ├── Dockerfile
-│       └── package.json
-├── docker-compose.yml          # db + api + web
-├── docker-compose.dev.yml      # Development mode with hot reload
-├── .env.example                # Example settings (copy to .env)
-├── .eslintrc.cjs
-├── .prettierrc
+├── backend/                    # Backend (Node.js + TypeScript), independent project
+│   ├── prisma/
+│   │   ├── schema.prisma       # Database tables
+│   │   └── migrations/
+│   ├── src/
+│   │   ├── routes/             # HTTP routes (auth, tasks)
+│   │   ├── services/           # Business logic
+│   │   ├── middleware/         # Auth check, error handler
+│   │   ├── schemas/            # Zod validation
+│   │   ├── app.ts              # Express app (used by tests)
+│   │   └── server.ts           # Starts the server
+│   ├── tests/                  # API tests
+│   ├── eslint.config.js
+│   ├── tsconfig.json
+│   ├── .prettierrc
+│   ├── .env.example            # Only needed to run the API without Docker
+│   └── package.json
+├── frontend/                   # Frontend (React + TypeScript), independent project
+│   ├── src/
+│   │   ├── api/                # Calls to the backend
+│   │   ├── components/ui/      # shadcn/ui base components
+│   │   ├── components/         # Calendar, Board, TaskForm, Sidebar...
+│   │   ├── pages/              # Login, Calendar, Board
+│   │   ├── hooks/
+│   │   └── main.tsx
+│   ├── tests/
+│   ├── eslint.config.js
+│   ├── tsconfig.json
+│   ├── .prettierrc
+│   └── package.json
+├── docker/                     # Everything needed to run the system in Docker
+│   ├── docker-compose.yml      # db + api + web
+│   ├── docker-compose.dev.yml  # Development mode with hot reload
+│   ├── api.Dockerfile
+│   ├── api-entrypoint.sh       # Runs migrations, then starts the API
+│   ├── web.Dockerfile
+│   ├── nginx.conf              # Serves the built app in Docker
+│   └── .env.example            # Example settings (copy to docker/.env)
+├── docker-compose.yml          # Runs docker/docker-compose.yml from the repo root
+├── docker-compose.dev.yml      # Same, with hot reload
+├── .dockerignore
 ├── .gitignore
-├── package.json                # Workspace root, shared scripts
 └── README.md
 ```
 
@@ -267,9 +276,16 @@ All task routes need you to be logged in. You can only see your own tasks.
 ### With Docker (recommended)
 
 ```bash
-cp .env.example .env          # then edit the passwords/secrets
-docker compose up --build
+cp docker/.env.example docker/.env   # once; then edit the passwords/secrets
+docker compose up
 ```
+
+Run it from the repo root. Settings come from `docker/.env`. Images are rebuilt
+automatically when the code changes. Add `-d` to run in the background, and use
+`docker compose down` to stop (your data is kept).
+
+If you change `POSTGRES_*` after the first start, the existing database keeps its
+old user and password.
 
 - App: http://localhost:8080
 - API: http://localhost:3000/api
@@ -280,18 +296,23 @@ Database migrations run automatically when the API container starts.
 ### Development mode (hot reload)
 
 ```bash
-docker compose -f docker-compose.yml -f docker-compose.dev.yml up
+docker compose -f docker-compose.dev.yml up
 ```
+
+The app is then at http://localhost:5173. After changing packages, add `-V` so the
+containers pick up the new `node_modules`.
 
 ### Useful commands
 
+Run these inside `backend/` or `frontend/` (each folder is its own project):
+
 ```bash
-npm install            # install everything
+cd backend             # or: cd frontend
+npm install            # install this project's packages
 npm run lint           # check code style
 npm run typecheck      # check TypeScript types
-npm run test           # run all tests
-npm run test -w apps/api
-npm run test -w apps/web
+npm run test           # run this project's tests
+                       # (backend tests need the db running; they use their own schedule_test database)
 ```
 
 ---

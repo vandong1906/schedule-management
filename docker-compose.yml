@@ -1,0 +1,5 @@
+# Run the whole app from the repo root: docker compose up
+# Settings come from docker/.env (copy docker/.env.example).
+name: docker # same project as running inside docker/, so both use the same database volume
+include:
+  - docker/docker-compose.yml

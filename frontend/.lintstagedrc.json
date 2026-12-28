@@ -1,0 +1,7 @@
+{
+  "*.{ts,tsx}": [
+    "npm --prefix frontend exec -- eslint --fix",
+    "npm --prefix frontend exec -- prettier --write"
+  ],
+  "*.{json,md,css,html}": ["npm --prefix frontend exec -- prettier --write"]
+}

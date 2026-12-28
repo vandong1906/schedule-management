@@ -2,5 +2,5 @@ node_modules
 dist
 coverage
 package-lock.json
-apps/api/prisma/migrations
-.superpowers
+prisma/migrations
+src/generated
