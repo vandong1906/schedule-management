@@ -1,6 +1,7 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { TaskForm } from '@/components/TaskForm';
+import { isoToLocalInput } from '@/lib/datetime';
 import { setViewport } from '@/test/setup';
 import { jsonResponse, renderWithProviders } from '@/test/utils';
 import type { Task } from '@/types';
@@ -171,5 +172,84 @@ describe('TaskForm', () => {
     setViewport(1280);
     renderWithProviders(<TaskForm onClose={vi.fn()} />);
     expect(await screen.findByRole('dialog')).toHaveAttribute('data-slot', 'dialog-content');
+  });
+
+  describe('copy from an old task', () => {
+    const old: Task = {
+      ...task,
+      id: 'old',
+      title: 'Gym legs',
+      description: 'Squats',
+      priority: 'HIGH',
+      status: 'DONE',
+      labels: ['health'],
+      startAt: new Date('2026-03-02T09:00').toISOString(),
+      endAt: new Date('2026-03-02T10:30').toISOString(),
+    };
+
+    function mockSearch(found: Task[]) {
+      vi.mocked(fetch).mockImplementation((input, init) => {
+        const url = String(input);
+        if (url === '/api/labels') return Promise.resolve(jsonResponse(200, { labels: [] }));
+        if (url.startsWith('/api/tasks/search'))
+          return Promise.resolve(jsonResponse(200, { tasks: found }));
+        return Promise.resolve(jsonResponse(init?.method === 'POST' ? 201 : 200, { task }));
+      });
+    }
+
+    it('fills the form, moves the time to today and saves a new To do task', async () => {
+      mockSearch([old]);
+      renderWithProviders(<TaskForm onClose={vi.fn()} />);
+      await userEvent.type(await screen.findByLabelText('Copy from an old task'), 'gym');
+      await userEvent.click(await screen.findByRole('button', { name: /Gym legs/ }));
+
+      const today = isoToLocalInput(new Date().toISOString()).slice(0, 10);
+      expect(screen.getByLabelText('Title')).toHaveValue('Gym legs');
+      expect(screen.getByLabelText('Start')).toHaveValue(`${today}T09:00`);
+      expect(screen.getByLabelText('End')).toHaveValue(`${today}T10:30`);
+      expect(screen.queryByRole('button', { name: /Gym legs/ })).not.toBeInTheDocument();
+
+      await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+      await waitFor(() => expect(mutationCalls('POST')).toHaveLength(1));
+      expect(JSON.parse(String(mutationCalls('POST')[0]![1]?.body))).toEqual({
+        title: 'Gym legs',
+        description: 'Squats',
+        priority: 'HIGH',
+        status: 'TODO',
+        labels: ['health'],
+        startAt: new Date(`${today}T09:00`).toISOString(),
+        endAt: new Date(`${today}T10:30`).toISOString(),
+      });
+      expect(mutationCalls('PATCH')).toHaveLength(0);
+    });
+
+    it('leaves the times empty when the old task has none', async () => {
+      mockSearch([{ ...old, startAt: null, endAt: null }]);
+      renderWithProviders(<TaskForm onClose={vi.fn()} />);
+      await userEvent.type(await screen.findByLabelText('Copy from an old task'), 'gym');
+      await userEvent.click(await screen.findByRole('button', { name: /Gym legs/ }));
+      expect(screen.getByLabelText('Start')).toHaveValue('');
+      expect(screen.getByLabelText('End')).toHaveValue('');
+    });
+
+    it('says when nothing is found, and Enter does not save', async () => {
+      mockSearch([]);
+      renderWithProviders(<TaskForm onClose={vi.fn()} />);
+      await userEvent.type(await screen.findByLabelText('Title'), 'X');
+      await userEvent.type(screen.getByLabelText('Copy from an old task'), 'zzz{Enter}');
+      expect(await screen.findByText('No old tasks found')).toBeInTheDocument();
+      expect(mutationCalls('POST')).toHaveLength(0);
+    });
+
+    it('starts with the cursor in Title', async () => {
+      renderWithProviders(<TaskForm onClose={vi.fn()} />);
+      expect(await screen.findByLabelText('Title')).toHaveFocus();
+    });
+
+    it('is not shown when editing', async () => {
+      renderWithProviders(<TaskForm task={task} onClose={vi.fn()} />);
+      await screen.findByLabelText('Title');
+      expect(screen.queryByLabelText('Copy from an old task')).not.toBeInTheDocument();
+    });
   });
 });

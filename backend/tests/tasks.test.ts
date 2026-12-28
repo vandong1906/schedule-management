@@ -217,6 +217,40 @@ describe('tasks', () => {
     expect(ok.body.task.title).toBe('renamed');
   });
 
+  it('searches own tasks by title, newest first, ignoring case', async () => {
+    const a = await registerAndLogin(app, 'a@example.com');
+    const b = await registerAndLogin(app, 'b@example.com');
+    for (const title of ['Gym legs', 'Read', 'Morning GYM']) {
+      await a.agent.post('/api/tasks').send({ title });
+    }
+    await b.agent.post('/api/tasks').send({ title: 'Gym of b' });
+    const res = await a.agent.get('/api/tasks/search?q=%20gym%20');
+    expect(res.status).toBe(200);
+    expect(res.body.tasks.map((t: { title: string }) => t.title)).toEqual([
+      'Morning GYM',
+      'Gym legs',
+    ]);
+  });
+
+  it('search treats % and _ as plain text', async () => {
+    const { agent } = await registerAndLogin(app);
+    await agent.post('/api/tasks').send({ title: 'Reach 100% goal' });
+    await agent.post('/api/tasks').send({ title: 'Reach 100 goals' });
+    const res = await agent.get('/api/tasks/search').query({ q: '0%' });
+    expect(res.body.tasks).toHaveLength(1);
+    const none = await agent.get('/api/tasks/search').query({ q: '_' });
+    expect(none.body.tasks).toHaveLength(0);
+  });
+
+  it('search returns at most 8 tasks and rejects an empty text', async () => {
+    const { agent } = await registerAndLogin(app);
+    for (let i = 0; i < 9; i++) await agent.post('/api/tasks').send({ title: `Gym ${i}` });
+    const res = await agent.get('/api/tasks/search?q=gym');
+    expect(res.body.tasks).toHaveLength(8);
+    expect((await agent.get('/api/tasks/search?q=%20')).status).toBe(400);
+    expect((await agent.get('/api/tasks/search')).status).toBe(400);
+  });
+
   it('service maps vanished or foreign rows to 404 HttpError', async () => {
     const a = await registerAndLogin(app, 'a@example.com');
     const b = await registerAndLogin(app, 'b@example.com');

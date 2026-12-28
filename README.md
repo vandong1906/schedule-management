@@ -16,6 +16,7 @@ together, with diagrams and exercises to try.
 | Create tasks    | Title, description, priority (low / medium / high, which sets the color), status, labels                                                              |
 | Labels          | Any number of free-text labels per task (up to 10), e.g. `study`, `document`, `active`. Shown as badges, with suggestions from labels you already use |
 | Filter by label | Tap label chips above the calendar or board to show only matching tasks                                                                               |
+| Copy a task     | In the new task form, search your old tasks by title and pick one to fill the form. Its times move to today and its status starts at Todo             |
 | Calendar view   | Day, week and month views                                                                                                                             |
 | Drag and drop   | Drag a task from the **"Unscheduled" sidebar** onto the calendar to give it a time                                                                    |
 | Move to a day   | Drag a task to another day; its times stay the same. Click it to change the times                                                                     |
@@ -267,6 +268,7 @@ All task routes need you to be logged in. You can only see your own tasks.
 | GET    | `/api/tasks?from=&to=&open=true` | For the board: also unfinished tasks that are unscheduled or overdue, and tasks finished since `from` |
 | GET    | `/api/labels`                    | All labels you have used, A–Z (for suggestions and filter chips)                                      |
 | GET    | `/api/tasks/unscheduled`         | Tasks without a time                                                                                  |
+| GET    | `/api/tasks/search?q=`           | Up to 8 of your tasks whose title contains `q`, newest first (for copying an old task)                |
 | POST   | `/api/tasks`                     | Create a task                                                                                         |
 | PATCH  | `/api/tasks/:id`                 | Update a task (used by drag/drop, status change)                                                      |
 | DELETE | `/api/tasks/:id`                 | Delete a task                                                                                         |

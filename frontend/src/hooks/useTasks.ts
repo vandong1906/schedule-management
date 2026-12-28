@@ -14,6 +14,14 @@ export function useUnscheduled() {
   return useQuery({ queryKey: ['tasks', 'unscheduled'], queryFn: tasksApi.listUnscheduled });
 }
 
+export function useTaskSearch(text: string) {
+  return useQuery({
+    queryKey: ['task-search', text],
+    queryFn: () => tasksApi.searchTasks(text),
+    enabled: text !== '',
+  });
+}
+
 function useInvalidateAll() {
   const queryClient = useQueryClient();
   return () =>

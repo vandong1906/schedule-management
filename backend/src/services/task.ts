@@ -4,6 +4,7 @@ import { HttpError } from '#src/middleware/error.js';
 import type { CreateTaskInput, ListQuery, UpdateTaskInput } from '#src/schemas/task.js';
 import { z } from 'zod';
 
+const SEARCH_LIMIT = 8;
 const uuidSchema = z.string().uuid();
 
 export function assertValidTimes(
@@ -55,6 +56,16 @@ export async function listUnscheduled(userId: string): Promise<Task[]> {
   return prisma.task.findMany({
     where: { userId, startAt: null },
     orderBy: { createdAt: 'desc' },
+  });
+}
+
+export async function searchTasks(userId: string, text: string): Promise<Task[]> {
+  // Prisma passes LIKE wildcards through, so escape them.
+  const contains = text.replace(/[\\%_]/g, '\\$&');
+  return prisma.task.findMany({
+    where: { userId, title: { contains, mode: 'insensitive' } },
+    orderBy: { createdAt: 'desc' },
+    take: SEARCH_LIMIT,
   });
 }
 

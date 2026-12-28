@@ -39,6 +39,8 @@ export const listQuerySchema = z.object({
     .optional(),
 });
 
+export const searchQuerySchema = z.object({ q: z.string().trim().min(1).max(200) });
+
 export type CreateTaskInput = z.infer<typeof createTaskSchema>;
 export type UpdateTaskInput = z.infer<typeof updateTaskSchema>;
 export type ListQuery = z.infer<typeof listQuerySchema>;

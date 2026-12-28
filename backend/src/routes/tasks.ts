@@ -1,5 +1,10 @@
 import { Router } from 'express';
-import { createTaskSchema, listQuerySchema, updateTaskSchema } from '#src/schemas/task.js';
+import {
+  createTaskSchema,
+  listQuerySchema,
+  searchQuerySchema,
+  updateTaskSchema,
+} from '#src/schemas/task.js';
 import * as tasks from '#src/services/task.js';
 
 export const tasksRouter = Router();
@@ -11,6 +16,11 @@ tasksRouter.get('/', async (req, res) => {
 
 tasksRouter.get('/unscheduled', async (req, res) => {
   res.json({ tasks: await tasks.listUnscheduled(req.userId!) });
+});
+
+tasksRouter.get('/search', async (req, res) => {
+  const { q } = searchQuerySchema.parse(req.query);
+  res.json({ tasks: await tasks.searchTasks(req.userId!, q) });
 });
 
 tasksRouter.post('/', async (req, res) => {

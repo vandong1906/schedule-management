@@ -4,6 +4,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { z } from 'zod';
 import { LabelInput } from '@/components/LabelInput';
+import { OldTaskSearch } from '@/components/OldTaskSearch';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -34,7 +35,7 @@ import { useIsMobile } from '@/hooks/useMediaQuery';
 import { useCreateTask, useDeleteTask, useUpdateTask } from '@/hooks/useTasks';
 import { confirmDelete, isConfirmOpen } from '@/lib/confirm';
 import { errorMessage } from '@/lib/errors';
-import { endOfDay, isoToLocalInput, localInputToIso } from '@/lib/datetime';
+import { endOfDay, isoToLocalInput, localInputToIso, moveToDay } from '@/lib/datetime';
 import { PRIORITIES, PRIORITY_COLOR, PRIORITY_LABEL } from '@/lib/priority';
 import type { Task } from '@/types';
 
@@ -68,6 +69,22 @@ const schema = z
   });
 
 type FormValues = z.infer<typeof schema>;
+
+function copyValues(old: Task): FormValues {
+  const moved =
+    old.startAt && old.endAt
+      ? moveToDay(new Date(old.startAt), new Date(old.endAt), new Date())
+      : null;
+  return {
+    title: old.title,
+    description: old.description ?? '',
+    priority: old.priority,
+    status: 'TODO',
+    labels: old.labels,
+    startAt: isoToLocalInput(moved?.start.toISOString() ?? null),
+    endAt: isoToLocalInput(moved?.end.toISOString() ?? null),
+  };
+}
 
 interface TaskFormProps {
   task?: Task;
@@ -105,6 +122,8 @@ function TaskFormBody({ task, onClose }: TaskFormProps) {
     register,
     control,
     handleSubmit,
+    reset,
+    setFocus,
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
@@ -155,14 +174,20 @@ function TaskFormBody({ task, onClose }: TaskFormProps) {
     }
   }
 
+  function copyFrom(old: Task) {
+    reset(copyValues(old));
+    setFocus('title');
+  }
+
   return (
     <form
       onSubmit={(e) => void onSubmit(e)}
       className="flex flex-col gap-4 overflow-y-auto p-4 md:overflow-visible md:p-0"
       noValidate
     >
+      {!task && <OldTaskSearch onPick={copyFrom} />}
       <Field label="Title" htmlFor="task-title" error={errors.title?.message}>
-        <Input id="task-title" {...register('title')} />
+        <Input id="task-title" autoFocus {...register('title')} />
       </Field>
       <Field label="Description" htmlFor="task-description">
         <Textarea id="task-description" {...register('description')} />
