@@ -60,6 +60,15 @@ describe('TaskForm', () => {
     expect(mutationCalls('POST')).toHaveLength(0);
   });
 
+  it('has no separate color field and leaves the stored color alone', async () => {
+    renderWithProviders(<TaskForm onClose={vi.fn()} />);
+    await userEvent.type(await screen.findByLabelText('Title'), 'X');
+    expect(screen.queryByLabelText('Color')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(mutationCalls('POST')).toHaveLength(1));
+    expect(JSON.parse(String(mutationCalls('POST')[0]![1]?.body))).not.toHaveProperty('color');
+  });
+
   it('blocks submit when end is not after start', async () => {
     renderWithProviders(<TaskForm onClose={vi.fn()} />);
     await userEvent.type(await screen.findByLabelText('Title'), 'X');

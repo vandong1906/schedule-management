@@ -27,6 +27,7 @@ import { useBreakpoint, type Breakpoint } from '@/hooks/useMediaQuery';
 import { useTaskList, useUpdateTask } from '@/hooks/useTasks';
 import { endOfDay, endWithinDay } from '@/lib/datetime';
 import { errorMessage } from '@/lib/errors';
+import { PRIORITY_COLOR } from '@/lib/priority';
 import { cn } from '@/lib/utils';
 import type { Task, TaskInput } from '@/types';
 
@@ -96,8 +97,8 @@ export function toEvents(tasks: Task[]): EventInput[] {
         end: end.toISOString(),
         allDay,
         durationEditable: !allDay,
-        backgroundColor: t.color,
-        borderColor: t.color,
+        backgroundColor: PRIORITY_COLOR[t.priority],
+        borderColor: PRIORITY_COLOR[t.priority],
         classNames: t.status === 'DONE' ? ['opacity-50'] : [],
         extendedProps: { labels: t.labels },
       };

@@ -70,7 +70,7 @@ describe('Board', () => {
     const todo = screen.getByRole('region', { name: 'Todo' });
     expect(within(todo).getByText('Read book')).toBeInTheDocument();
     expect(within(todo).getByText('Pay bills')).toBeInTheDocument();
-    expect(within(todo).getByText('HIGH')).toBeInTheDocument();
+    expect(within(todo).getByText('High')).toBeInTheDocument();
     expect(within(todo).getByText('study')).toBeInTheDocument();
     expect(within(todo).getAllByText('Unscheduled')).toHaveLength(2);
     expect(within(todo).getByText('2')).toBeInTheDocument();

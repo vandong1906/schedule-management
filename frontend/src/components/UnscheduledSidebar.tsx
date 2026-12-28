@@ -5,6 +5,7 @@ import { TaskForm } from '@/components/TaskForm';
 import { Button } from '@/components/ui/button';
 import { useBreakpoint } from '@/hooks/useMediaQuery';
 import { useUnscheduled } from '@/hooks/useTasks';
+import { PRIORITY_COLOR } from '@/lib/priority';
 import type { Task } from '@/types';
 
 function UnscheduledList({ tasks, onSelect }: { tasks: Task[]; onSelect: (task: Task) => void }) {
@@ -35,10 +36,10 @@ function UnscheduledList({ tasks, onSelect }: { tasks: Task[]; onSelect: (task: 
         <li
           key={task.id}
           className="unscheduled-item cursor-grab rounded-md border-l-4 bg-card shadow-xs"
-          style={{ borderLeftColor: task.color }}
+          style={{ borderLeftColor: PRIORITY_COLOR[task.priority] }}
           data-task-id={task.id}
           data-title={task.title}
-          data-color={task.color}
+          data-color={PRIORITY_COLOR[task.priority]}
         >
           <button
             type="button"
