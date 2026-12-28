@@ -9,8 +9,7 @@ export type PublicUser = { id: string; email: string; name: string };
 
 const BCRYPT_COST = 10;
 const PRISMA_UNIQUE_VIOLATION = 'P2002';
-// Precomputed cost-10 hash compared against when the email is unknown, so login
-// takes about as long for unknown and known emails (no timing enumeration).
+// Compared when the email is unknown, so login timing doesn't reveal which emails exist.
 const DUMMY_HASH = '$2b$10$sf7x54Cg2BGYP5mQ8RV1d./ngbEMlkWRY6l.25gd1DGc55o/vmzLy';
 
 function toPublic(user: PublicUser): PublicUser {
