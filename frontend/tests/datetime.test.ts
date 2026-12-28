@@ -1,4 +1,28 @@
-import { endWithinDay } from '@/lib/datetime';
+import { endWithinDay, moveToDay } from '@/lib/datetime';
+
+describe('moveToDay', () => {
+  const day = new Date(2027, 0, 8, 15, 30);
+
+  it.each([
+    [
+      'a timed task',
+      [new Date(2027, 0, 4, 8), new Date(2027, 0, 4, 22)],
+      [new Date(2027, 0, 8, 8), new Date(2027, 0, 8, 22)],
+    ],
+    [
+      'a task ending at midnight',
+      [new Date(2027, 0, 4, 22), new Date(2027, 0, 5)],
+      [new Date(2027, 0, 8, 22), new Date(2027, 0, 9)],
+    ],
+    [
+      'an all-day task',
+      [new Date(2027, 0, 4), new Date(2027, 0, 5)],
+      [new Date(2027, 0, 8), new Date(2027, 0, 9)],
+    ],
+  ])('keeps the times of %s', (_name, [start, end], [newStart, newEnd]) => {
+    expect(moveToDay(start!, end!, day)).toEqual({ start: newStart, end: newEnd });
+  });
+});
 
 describe('endWithinDay (one task, one day)', () => {
   const at = (day: number, hour = 0, minute = 0) => new Date(2027, 0, day, hour, minute);
