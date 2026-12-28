@@ -24,6 +24,10 @@ export const updateTaskSchema = createTaskSchema.partial();
 export const listQuerySchema = z.object({
   from: z.coerce.date().optional(),
   to: z.coerce.date().optional(),
+  open: z
+    .enum(['true', 'false'])
+    .transform((v) => v === 'true')
+    .optional(),
   labels: z
     .string()
     .transform((s) =>

@@ -1,16 +1,11 @@
 import { apiFetch } from '@/api/client';
-import type { Task, TaskInput } from '@/types';
-
-export interface TaskQuery {
-  from?: string;
-  to?: string;
-  labels?: string[];
-}
+import type { Task, TaskInput, TaskQuery } from '@/types';
 
 export async function listTasks(query: TaskQuery = {}): Promise<Task[]> {
   const params = new URLSearchParams();
   if (query.from) params.set('from', query.from);
   if (query.to) params.set('to', query.to);
+  if (query.open) params.set('open', 'true');
   if (query.labels?.length) params.set('labels', query.labels.join(','));
   const qs = params.toString();
   const { tasks } = await apiFetch<{ tasks: Task[] }>(`/tasks${qs ? `?${qs}` : ''}`);

@@ -31,3 +31,10 @@ export interface TaskInput {
   startAt?: string | null;
   endAt?: string | null;
 }
+
+export interface TaskQuery {
+  from?: string;
+  to?: string;
+  open?: boolean;
+  labels?: string[];
+}

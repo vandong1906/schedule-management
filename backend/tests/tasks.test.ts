@@ -2,6 +2,7 @@ import request from 'supertest';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '#src/app.js';
 import { HttpError } from '#src/middleware/error.js';
+import { prisma } from '#src/db.js';
 import * as taskService from '#src/services/task.js';
 import { registerAndLogin, resetDb } from './helpers.js';
 
@@ -154,6 +155,41 @@ describe('tasks', () => {
     expect(one.body.tasks.map((t: { title: string }) => t.title)).toEqual(['s']);
     const two = await agent.get('/api/tasks?labels=Study,document');
     expect(two.body.tasks.map((t: { title: string }) => t.title).sort()).toEqual(['d', 's']);
+  });
+
+  it('open=true adds unfinished work and what was finished since `from`', async () => {
+    const { agent, user } = await registerAndLogin(app);
+    const add = (title: string, start: string | null, status: 'TODO' | 'DONE', updated: string) => {
+      const startAt = start ? new Date(start) : null;
+      const endAt = startAt ? new Date(startAt.getTime() + 3_600_000) : null;
+      const updatedAt = new Date(updated);
+      return prisma.task.create({
+        data: { userId: user.id, title, startAt, endAt, status, updatedAt },
+      });
+    };
+    const old = '2026-12-01T00:00:00Z';
+    const now = '2027-01-04T12:00:00Z';
+    await add('in range', '2027-01-04T09:00:00Z', 'TODO', old);
+    await add('in range, done', '2027-01-04T10:00:00Z', 'DONE', old);
+    await add('overdue', '2026-12-20T09:00:00Z', 'TODO', old);
+    await add('unscheduled', null, 'TODO', old);
+    await add('old, done today', '2026-12-20T09:00:00Z', 'DONE', now);
+    await add('old, done long ago', '2026-12-20T09:00:00Z', 'DONE', old);
+    await add('unscheduled, done long ago', null, 'DONE', old);
+    await add('later', '2027-02-01T09:00:00Z', 'TODO', now);
+
+    const titles = async (query: string) => {
+      const res = await agent.get(`/api/tasks${query}`);
+      return res.body.tasks.map((t: { title: string }) => t.title).sort();
+    };
+    expect(await titles(`${range}&open=true`)).toEqual([
+      'in range',
+      'in range, done',
+      'old, done today',
+      'overdue',
+      'unscheduled',
+    ]);
+    expect(await titles(range)).toEqual(['in range', 'in range, done']);
   });
 
   it('lists distinct sorted labels scoped to the user', async () => {
