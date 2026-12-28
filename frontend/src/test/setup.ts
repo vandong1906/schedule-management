@@ -17,7 +17,6 @@ function matchesWidth(query: string, width: number): boolean {
   return min ? width >= Number(min[1]) : false;
 }
 
-/** Set the fake window width; `matchMedia` answers by it and change listeners fire. */
 export function setViewport(width: number): void {
   window.innerWidth = width;
   act(() => {

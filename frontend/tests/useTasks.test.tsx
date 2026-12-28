@@ -78,7 +78,6 @@ describe('useUpdateTask optimistic update', () => {
     act(() => result.current.mutate({ id: 't1', patch: SCHEDULE }));
 
     await waitFor(() => expect(result.current.isError).toBe(true));
-    // onSettled invalidation refetches with the failing mock; compare the rollback via data shape
     await waitFor(() => {
       expect(client.getQueryData<Task[]>(UNSCHEDULED_KEY)).toEqual([original]);
       expect(client.getQueryData<Task[]>(RANGE_KEY)).toEqual([]);

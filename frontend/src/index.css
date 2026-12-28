@@ -129,11 +129,10 @@
   }
 }
 
-/* FullCalendar, matched to the rest of the app */
 .fc {
   --fc-border-color: var(--border);
   --fc-today-bg-color: color-mix(in oklch, var(--primary) 4%, transparent);
-  --fc-now-indicator-color: var(--foreground); /* red is the High priority color */
+  --fc-now-indicator-color: var(--foreground);
   font-size: 0.875rem;
 }
 .fc .fc-toolbar-title {
@@ -168,7 +167,6 @@
   background: var(--background);
   border-color: var(--border);
 }
-/* Month / Week / Day and the arrows: one rounded bar, the chosen view raised */
 .fc .fc-button-group {
   gap: 2px;
   padding: 3px;
@@ -232,7 +230,6 @@
   display: flex;
   align-items: center;
 }
-/* Tablet: the title gets its own line, so the buttons fit on one */
 @media (min-width: 768px) and (max-width: 1023px) {
   .fc .fc-toolbar {
     flex-wrap: wrap;

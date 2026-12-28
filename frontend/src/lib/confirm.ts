@@ -3,10 +3,7 @@ import { buttonVariants } from '@/components/ui/button';
 
 export const isConfirmOpen = () => Swal.isVisible();
 
-/**
- * SweetAlert yes/no popup. `target` must be the open dialog, if there is one: the dialog
- * blocks clicks and keyboard focus everywhere outside itself.
- */
+// Inside an open dialog, `target` must be that dialog: it blocks clicks outside itself.
 export async function confirmDelete(title: string, target?: HTMLElement | null): Promise<boolean> {
   const result = await Swal.fire({
     title,

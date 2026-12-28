@@ -52,10 +52,8 @@ interface EventTimes {
   allDay: boolean;
 }
 
-/** New `startAt`/`endAt` (ISO UTC) for a dragged, resized or dropped event. */
 export function toPatchFromEventChange(event: EventTimes): { startAt: string; endAt: string } {
   if (!event.start) throw new Error('Event has no start');
-  // Dropped on a day, a task takes that whole day; otherwise it keeps its length.
   const end = event.allDay
     ? endOfDay(event.start)
     : endWithinDay(event.start, event.end ?? new Date(event.start.getTime() + HOUR));
@@ -64,7 +62,6 @@ export function toPatchFromEventChange(event: EventTimes): { startAt: string; en
 
 type UpdateFn = (vars: { id: string; patch: Partial<TaskInput> }) => Promise<unknown>;
 
-/** Save a drop/resize; on failure undo it on the calendar and tell the user. */
 export async function handleEventChange(
   info: { event: EventTimes & { id: string }; revert: () => void },
   update: UpdateFn,
@@ -129,7 +126,6 @@ function renderEventContent(arg: EventContentArg) {
   );
 }
 
-/** "MON" over a big "28"; month view shows only the weekday, as its cells have the dates. */
 function renderDayHeader(arg: DayHeaderContentArg) {
   const weekday = arg.date.toLocaleDateString('en-US', { weekday: 'short' });
   const isMonth = arg.view.type === 'dayGridMonth';
@@ -191,14 +187,12 @@ export function CalendarView({ labels, onLabelsChange }: CalendarViewProps) {
   function onChange(info: EventDropArg | EventResizeDoneArg) {
     const { start, end, allDay } = info.event;
     void handleEventChange(info, updateTask);
-    // Stretched into the next day: show the shortened task at once.
     if (start && end && !allDay && endWithinDay(start, end) < end) {
       info.event.setEnd(endWithinDay(start, end));
     }
   }
 
   function onReceive(info: EventReceiveArg) {
-    // The refetched list renders the scheduled task, so drop the temporary event.
     const { id, start, end, allDay } = info.event;
     info.event.remove();
     void handleEventChange({ event: { id, start, end, allDay }, revert: () => {} }, updateTask);

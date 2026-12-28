@@ -22,7 +22,6 @@ function whenText(task: Task): string {
 interface TaskCardProps {
   task: Task;
   onOpen: (task: Task) => void;
-  /** When set (phone), the card shows a "Move to…" menu. */
   onMove?: (task: Task, status: Status) => void;
 }
 

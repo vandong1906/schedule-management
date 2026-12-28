@@ -19,7 +19,6 @@ import { STATUSES, STATUS_LABEL } from '@/lib/board';
 import { errorMessage } from '@/lib/errors';
 import type { Status, Task } from '@/types';
 
-/** New status after dropping `activeTask` on `overId`; `null` = nothing to save. */
 export function statusAfterDrop(activeTask: Task, overId: string | null): Status | null {
   const target = STATUSES.find((s) => s === overId);
   if (!target || target === activeTask.status) return null;

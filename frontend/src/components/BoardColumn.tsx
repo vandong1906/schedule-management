@@ -8,7 +8,6 @@ interface BoardColumnProps {
   tasks: Task[];
   onOpen: (task: Task) => void;
   onMove?: (task: Task, status: Status) => void;
-  /** Hide the heading (the phone tab already shows name and count). */
   hideHeading?: boolean;
 }
 
