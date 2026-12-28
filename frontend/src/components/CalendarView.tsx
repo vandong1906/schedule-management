@@ -239,7 +239,7 @@ export function CalendarView({ labels, onLabelsChange }: CalendarViewProps) {
               }
         }
         buttonText={{ today: 'Today', month: 'Month', week: 'Week', day: 'Day' }}
-        height={isPhone ? 'calc(100svh - 18rem)' : 'calc(100svh - 12rem)'}
+        height={isPhone ? 'calc(100svh - 18rem)' : 'calc(100svh - 12.5rem)'}
         longPressDelay={300}
         eventLongPressDelay={300}
         selectLongPressDelay={300}

@@ -1,5 +1,6 @@
 import { CalendarDays, Columns3, Plus } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
+import { CatPerch } from '@/components/CatPerch';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
@@ -11,14 +12,16 @@ const tabs = [
 export function BottomNav({ onNewTask }: { onNewTask?: () => void }) {
   return (
     <>
-      <Button
-        size="icon-lg"
-        aria-label="New task"
-        onClick={onNewTask}
-        className="fixed right-4 bottom-20 z-20 size-14 rounded-full shadow-lg"
-      >
-        <Plus className="size-6" />
-      </Button>
+      <CatPerch className="fixed right-4 bottom-20 z-20" catClassName="-mb-1 h-10 w-12">
+        <Button
+          size="icon-lg"
+          aria-label="New task"
+          onClick={onNewTask}
+          className="size-14 rounded-full shadow-lg"
+        >
+          <Plus className="size-6" />
+        </Button>
+      </CatPerch>
       <nav
         aria-label="Main"
         className="bg-background fixed inset-x-0 bottom-0 z-10 flex h-16 border-t"

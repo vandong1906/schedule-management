@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { LogOut } from 'lucide-react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { BottomNav } from '@/components/BottomNav';
+import { CatPerch } from '@/components/CatPerch';
+import { HeaderCat } from '@/components/HeaderCat';
 import { TaskForm } from '@/components/TaskForm';
 import { Button } from '@/components/ui/button';
 import { useIsMobile } from '@/hooks/useMediaQuery';
@@ -22,12 +24,13 @@ export function Layout() {
   return (
     <div className="flex min-h-svh flex-col">
       {isMobile ? (
-        <header className="flex h-12 items-center justify-between border-b px-4">
+        <header className="flex h-12 items-center gap-4 border-b px-4">
           <span className="font-semibold">Schedule</span>
+          <HeaderCat />
           {logoutButton}
         </header>
       ) : (
-        <header className="flex h-14 items-center gap-6 border-b px-6">
+        <header className="flex h-16 items-center gap-6 border-b px-6">
           <span className="font-semibold">Schedule</span>
           <nav aria-label="Top" className="flex gap-4">
             {['calendar', 'board'].map((path) => (
@@ -42,8 +45,11 @@ export function Layout() {
               </NavLink>
             ))}
           </nav>
-          <div className="ml-auto flex items-center gap-2">
-            <Button onClick={() => setFormOpen(true)}>+ New task</Button>
+          <HeaderCat />
+          <div className="flex items-center gap-2">
+            <CatPerch className="relative" catClassName="h-4 w-5">
+              <Button onClick={() => setFormOpen(true)}>+ New task</Button>
+            </CatPerch>
             {logoutButton}
           </div>
         </header>

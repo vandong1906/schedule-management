@@ -25,7 +25,7 @@ export function BoardColumn({ status, tasks, onOpen, onMove, hideHeading }: Boar
     <section
       ref={setNodeRef}
       aria-label={title}
-      className={`flex min-h-40 flex-col gap-2 rounded-lg border p-3 md:max-h-[calc(100svh-10rem)] ${
+      className={`flex min-h-40 flex-col gap-2 rounded-lg border p-3 md:max-h-[calc(100svh-10.5rem)] ${
         isOver ? 'bg-accent' : 'bg-muted/40'
       }`}
     >
