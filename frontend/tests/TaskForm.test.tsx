@@ -70,6 +70,16 @@ describe('TaskForm', () => {
     expect(mutationCalls('POST')).toHaveLength(0);
   });
 
+  it('blocks submit when the task ends on another day', async () => {
+    renderWithProviders(<TaskForm onClose={vi.fn()} />);
+    await userEvent.type(await screen.findByLabelText('Title'), 'X');
+    await userEvent.type(screen.getByLabelText('Start'), '2026-03-02T10:00');
+    await userEvent.type(screen.getByLabelText('End'), '2026-03-04T11:00');
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByText('Start and end must be on the same day')).toBeInTheDocument();
+    expect(mutationCalls('POST')).toHaveLength(0);
+  });
+
   it('sends start/end as ISO UTC strings', async () => {
     renderWithProviders(<TaskForm onClose={vi.fn()} />);
     await userEvent.type(await screen.findByLabelText('Title'), 'X');

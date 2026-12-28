@@ -218,7 +218,8 @@
 }
 
 .swal2-container .task-confirm {
-  font-size: 0.8rem;
+  padding-bottom: 2rem;
+  font-size: 1rem;
   color: var(--popover-foreground);
   background: var(--popover);
   border-radius: calc(var(--radius) * 1.4);

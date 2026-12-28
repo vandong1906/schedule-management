@@ -34,7 +34,7 @@ import { useIsMobile } from '@/hooks/useMediaQuery';
 import { useCreateTask, useDeleteTask, useUpdateTask } from '@/hooks/useTasks';
 import { confirmDelete, isConfirmOpen } from '@/lib/confirm';
 import { errorMessage } from '@/lib/errors';
-import { isoToLocalInput, localInputToIso } from '@/lib/datetime';
+import { endOfDay, isoToLocalInput, localInputToIso } from '@/lib/datetime';
 import type { Task } from '@/types';
 
 const schema = z
@@ -58,6 +58,12 @@ const schema = z
       });
     } else if (new Date(v.endAt) <= new Date(v.startAt)) {
       ctx.addIssue({ code: 'custom', path: ['endAt'], message: 'End must be after start' });
+    } else if (new Date(v.endAt) > endOfDay(new Date(v.startAt))) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['endAt'],
+        message: 'Start and end must be on the same day',
+      });
     }
   });
 
@@ -281,7 +287,7 @@ export function TaskForm({ task, onClose }: TaskFormProps) {
   return (
     <Dialog open onOpenChange={onOpenChange}>
       <DialogContent
-        className="max-h-[90vh] overflow-y-auto p-6 sm:max-w-2xl"
+        className="max-h-[90vh] overflow-y-auto p-6 sm:max-w-2xl lg:max-w-4xl"
         onEscapeKeyDown={onEscapeKeyDown}
       >
         <DialogHeader>
