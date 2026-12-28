@@ -152,7 +152,7 @@ function TaskFormBody({ task, onClose }: TaskFormProps) {
   return (
     <form
       onSubmit={(e) => void onSubmit(e)}
-      className="flex flex-col gap-4 overflow-y-auto p-4"
+      className="flex flex-col gap-4 overflow-y-auto p-4 md:overflow-visible md:p-0"
       noValidate
     >
       <Field label="Title" htmlFor="task-title" error={errors.title?.message}>
@@ -266,7 +266,7 @@ export function TaskForm({ task, onClose }: TaskFormProps) {
   }
   return (
     <Dialog open onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-h-[90vh] overflow-y-auto p-6 sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription className="sr-only">{description}</DialogDescription>
