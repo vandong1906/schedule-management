@@ -61,8 +61,7 @@ export async function updateTask(
   input: UpdateTaskInput,
 ): Promise<Task> {
   assertTaskId(id);
-  // Row lock + read + validate + write in one transaction: concurrent PATCHes
-  // serialize on the lock, so merged-time validation never sees a stale row.
+  // Lock the row so two updates at once can't save an end before the start.
   return prisma.$transaction(async (tx) => {
     const locked = await tx.$queryRaw<{ id: string }[]>`
       SELECT "id" FROM "Task"
