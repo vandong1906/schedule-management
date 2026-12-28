@@ -1,6 +1,7 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Board, statusAfterDrop } from '@/components/Board';
+import { BoardPage } from '@/pages/BoardPage';
 import { setViewport } from '@/test/setup';
 import { jsonResponse, renderWithProviders } from '@/test/utils';
 import type { Status, Task } from '@/types';
@@ -59,6 +60,59 @@ describe('statusAfterDrop', () => {
   });
   it('returns null when dropped on something that is not a column', () => {
     expect(statusAfterDrop(todo, 'some-task-id')).toBeNull();
+  });
+});
+
+describe('Board range', () => {
+  const lastTasksUrl = () =>
+    new URL(
+      vi
+        .mocked(fetch)
+        .mock.calls.map(([input]) => String(input))
+        .filter((url) => url.startsWith('/api/tasks'))
+        .at(-1)!,
+      'http://localhost',
+    );
+
+  it('opens on this week and loads everything only for All', async () => {
+    setViewport(1280);
+    renderWithProviders(<BoardPage />);
+    await screen.findByText('Read book');
+    expect(screen.getByRole('button', { name: 'This week' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(lastTasksUrl().searchParams.get('open')).toBe('true');
+    expect(lastTasksUrl().searchParams.has('from')).toBe(true);
+
+    await userEvent.click(screen.getByRole('button', { name: 'All' }));
+    await waitFor(() => expect(lastTasksUrl().search).toBe(''));
+  });
+
+  it('marks unfinished tasks from earlier days as overdue', async () => {
+    setViewport(1280);
+    renderWithProviders(<BoardPage />);
+    const doing = await screen.findByRole('region', { name: 'Doing' });
+    expect(await within(doing).findByText('Overdue')).toBeInTheDocument();
+  });
+
+  it('shows 20 cards per column, then more on request', async () => {
+    setViewport(1280);
+    const many = Array.from({ length: 45 }, (_, i) => makeTask(`m${i}`, `Card ${i}`, 'TODO'));
+    vi.mocked(fetch).mockImplementation((input) =>
+      Promise.resolve(
+        String(input).startsWith('/api/tasks')
+          ? jsonResponse(200, { tasks: many })
+          : jsonResponse(200, { labels: [] }),
+      ),
+    );
+    renderWithProviders(<BoardPage />);
+    expect(await screen.findAllByText(/^Card /)).toHaveLength(20);
+    await userEvent.click(screen.getByRole('button', { name: 'Show more (25)' }));
+    expect(screen.getAllByText(/^Card /)).toHaveLength(40);
+    await userEvent.click(screen.getByRole('button', { name: 'Show more (5)' }));
+    expect(screen.getAllByText(/^Card /)).toHaveLength(45);
+    expect(screen.queryByRole('button', { name: /Show more/ })).not.toBeInTheDocument();
   });
 });
 

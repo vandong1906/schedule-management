@@ -8,8 +8,9 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { STATUSES, STATUS_LABEL } from '@/lib/board';
+import { isOverdue, STATUSES, STATUS_LABEL } from '@/lib/board';
 import { PRIORITY_COLOR, PRIORITY_LABEL } from '@/lib/priority';
+import { cn } from '@/lib/utils';
 import type { Status, Task } from '@/types';
 
 const timeFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
@@ -25,41 +26,52 @@ interface TaskCardProps {
   onMove?: (task: Task, status: Status) => void;
 }
 
+export function TaskCardBody({ task, className }: { task: Task; className?: string }) {
+  return (
+    <div
+      style={{ borderLeftColor: PRIORITY_COLOR[task.priority] }}
+      className={cn(
+        'bg-card flex flex-col gap-2 rounded-md border border-l-4 text-left',
+        className,
+      )}
+    >
+      <span className="text-sm font-medium break-words">{task.title}</span>
+      <span className="flex flex-wrap items-center gap-1">
+        <Badge className="text-white" style={{ backgroundColor: PRIORITY_COLOR[task.priority] }}>
+          {PRIORITY_LABEL[task.priority]}
+        </Badge>
+        {isOverdue(task) && (
+          <Badge variant="outline" className="border-destructive text-destructive">
+            Overdue
+          </Badge>
+        )}
+        {task.labels.map((label) => (
+          <Badge key={label} variant="outline">
+            {label}
+          </Badge>
+        ))}
+      </span>
+      <span className="text-muted-foreground text-xs">{whenText(task)}</span>
+    </div>
+  );
+}
+
 export function TaskCard({ task, onOpen, onMove }: TaskCardProps) {
-  const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
-    id: task.id,
-  });
+  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: task.id });
 
   return (
     <div
       ref={setNodeRef}
-      style={{
-        transform: transform ? `translate3d(${transform.x}px, ${transform.y}px, 0)` : undefined,
-        borderLeftColor: PRIORITY_COLOR[task.priority],
-      }}
-      className={`bg-card flex items-start gap-1 rounded-md border border-l-4 shadow-xs ${
-        isDragging ? 'z-10 opacity-80 shadow-md' : ''
-      }`}
+      className={cn('relative shrink-0 rounded-md shadow-xs', isDragging && 'opacity-40')}
     >
       <button
         type="button"
         {...attributes}
         {...listeners}
-        className="flex min-w-0 flex-1 touch-manipulation flex-col gap-2 p-3 text-left"
+        className="block w-full touch-manipulation text-left"
         onClick={() => onOpen(task)}
       >
-        <span className="text-sm font-medium break-words">{task.title}</span>
-        <span className="flex flex-wrap items-center gap-1">
-          <Badge className="text-white" style={{ backgroundColor: PRIORITY_COLOR[task.priority] }}>
-            {PRIORITY_LABEL[task.priority]}
-          </Badge>
-          {task.labels.map((label) => (
-            <Badge key={label} variant="outline">
-              {label}
-            </Badge>
-          ))}
-        </span>
-        <span className="text-muted-foreground text-xs">{whenText(task)}</span>
+        <TaskCardBody task={task} className={cn('p-3', onMove && 'pr-12')} />
       </button>
       {onMove && (
         <DropdownMenu>
@@ -67,7 +79,7 @@ export function TaskCard({ task, onOpen, onMove }: TaskCardProps) {
             <Button
               variant="ghost"
               size="icon"
-              className="mt-1 mr-1 shrink-0"
+              className="absolute top-1 right-1"
               aria-label={`Move ${task.title} to…`}
             >
               <MoveRight />

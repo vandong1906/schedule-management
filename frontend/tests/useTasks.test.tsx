@@ -49,6 +49,15 @@ describe('useUpdateTask optimistic update', () => {
     expect(client.getQueryData<Task[]>(RANGE_KEY)?.map((t) => t.id)).toEqual(['t1']);
   });
 
+  it('keeps an unscheduled card on the board when it is moved to Done', async () => {
+    vi.mocked(fetch).mockReturnValue(new Promise(() => {}));
+    const { client, result } = setup([], []);
+    const key = ['tasks', { ...RANGE, open: true }];
+    client.setQueryData(key, [makeTask()]);
+    act(() => result.current.mutate({ id: 't1', patch: { status: 'DONE' } }));
+    await waitFor(() => expect(client.getQueryData<Task[]>(key)?.[0]?.status).toBe('DONE'));
+  });
+
   it('does not add to a range list it does not overlap', async () => {
     vi.mocked(fetch).mockReturnValue(new Promise(() => {}));
     const { client, result } = setup([], [makeTask()]);

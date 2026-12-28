@@ -1,4 +1,4 @@
-import type { Task } from '#src/generated/prisma/client.js';
+import type { Prisma, Task } from '#src/generated/prisma/client.js';
 import { prisma } from '#src/db.js';
 import { HttpError } from '#src/middleware/error.js';
 import type { CreateTaskInput, ListQuery, UpdateTaskInput } from '#src/schemas/task.js';
@@ -22,12 +22,20 @@ function assertTaskId(id: string): void {
 }
 
 export async function listTasks(userId: string, query: ListQuery = {}): Promise<Task[]> {
-  const { from, to, labels } = query;
+  const { from, to, labels, open } = query;
+  const inRange: Prisma.TaskWhereInput = {
+    ...(to ? { startAt: { lt: to } } : {}),
+    ...(from ? { endAt: { gt: from } } : {}),
+  };
+  const unfinished: Prisma.TaskWhereInput = {
+    status: { not: 'DONE' },
+    OR: [{ startAt: null }, { endAt: { lte: from } }],
+  };
+  const justFinished: Prisma.TaskWhereInput = { status: 'DONE', updatedAt: { gte: from } };
   return prisma.task.findMany({
     where: {
       userId,
-      ...(to ? { startAt: { lt: to } } : {}),
-      ...(from ? { endAt: { gt: from } } : {}),
+      ...(open && from ? { OR: [inRange, unfinished, justFinished] } : inRange),
       ...(labels && labels.length > 0 ? { labels: { hasSome: labels } } : {}),
     },
     orderBy: { startAt: 'asc' },

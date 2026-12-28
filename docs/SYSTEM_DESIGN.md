@@ -142,6 +142,18 @@ The frontend sends two requests:
 
 Going to another week changes `from` and `to`, so only the days you look at are loaded.
 
+### Open the board
+
+The board could grow to hundreds of cards, so it opens on **This week** and asks for
+`GET /api/tasks?from=...&to=...&open=true`. The reply has:
+
+- tasks planned for this week
+- unfinished tasks without a time, and unfinished ones from earlier days (marked "Overdue")
+- tasks marked Done and last changed this week
+
+**Today** works the same way for one day. **All** loads every task. Each column shows 20 cards
+and a "Show more" button.
+
 ### Drag a task to another day
 
 ```mermaid

@@ -1,12 +1,12 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as tasksApi from '@/api/tasks';
-import type { TaskQuery } from '@/api/tasks';
-import type { Task, TaskInput } from '@/types';
+import type { Task, TaskInput, TaskQuery } from '@/types';
 
 export function useTaskList(range?: TaskQuery) {
   return useQuery({
     queryKey: ['tasks', range ?? 'all'],
     queryFn: () => tasksApi.listTasks(range),
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -48,6 +48,11 @@ function overlaps(task: Task, range: TaskQuery): boolean {
   return true;
 }
 
+function isOpen(task: Task, range: TaskQuery): boolean {
+  if (task.status === 'DONE' || !task.endAt) return true;
+  return !!range.from && new Date(task.endAt) <= new Date(range.from);
+}
+
 function belongsTo(task: Task, key: readonly unknown[]): boolean {
   const scope = key[1];
   if (scope === 'unscheduled') return task.startAt === null;
@@ -55,7 +60,8 @@ function belongsTo(task: Task, key: readonly unknown[]): boolean {
     return true;
   }
   const range = scope as TaskQuery;
-  if ((range.from || range.to) && !overlaps(task, range)) return false;
+  const onBoard = range.open && isOpen(task, range);
+  if ((range.from || range.to) && !onBoard && !overlaps(task, range)) return false;
   if (range.labels?.length && !range.labels.some((l) => task.labels.includes(l))) return false;
   return true;
 }

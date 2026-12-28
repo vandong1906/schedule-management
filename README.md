@@ -19,7 +19,7 @@ together, with diagrams and exercises to try.
 | Calendar view   | Day, week and month views                                                                                                                             |
 | Drag and drop   | Drag a task from the **"Unscheduled" sidebar** onto the calendar to give it a time                                                                    |
 | Move to a day   | Drag a task to another day; its times stay the same. Click it to change the times                                                                     |
-| Board view      | A Kanban board (Todo / Doing / Done). Drag cards between columns to change status                                                                     |
+| Board view      | A Kanban board (Todo / Doing / Done). Drag cards between columns to change status. Shows today, this week or all tasks                                |
 | Edit and delete | Click a task to open a form for editing or deleting it                                                                                                |
 | Login           | Simple email and password login, so your data stays private                                                                                           |
 | Mobile and PC   | Works on phones, tablets and computers (see "Mobile and PC" below)                                                                                    |
@@ -257,19 +257,20 @@ calendar sets `startAt` and `endAt`.
 
 All task routes need you to be logged in. You can only see your own tasks.
 
-| Method | Path                           | What it does                                                                                   |
-| ------ | ------------------------------ | ---------------------------------------------------------------------------------------------- |
-| POST   | `/api/auth/register`           | Create an account                                                                              |
-| POST   | `/api/auth/login`              | Log in                                                                                         |
-| POST   | `/api/auth/logout`             | Log out                                                                                        |
-| GET    | `/api/auth/me`                 | Who am I                                                                                       |
-| GET    | `/api/tasks?from=&to=&labels=` | List tasks (optional date range; `labels=study,document` keeps tasks with any of those labels) |
-| GET    | `/api/labels`                  | All labels you have used, A–Z (for suggestions and filter chips)                               |
-| GET    | `/api/tasks/unscheduled`       | Tasks without a time                                                                           |
-| POST   | `/api/tasks`                   | Create a task                                                                                  |
-| PATCH  | `/api/tasks/:id`               | Update a task (used by drag/drop, status change)                                               |
-| DELETE | `/api/tasks/:id`               | Delete a task                                                                                  |
-| GET    | `/api/health`                  | Health check (used by Docker)                                                                  |
+| Method | Path                             | What it does                                                                                          |
+| ------ | -------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| POST   | `/api/auth/register`             | Create an account                                                                                     |
+| POST   | `/api/auth/login`                | Log in                                                                                                |
+| POST   | `/api/auth/logout`               | Log out                                                                                               |
+| GET    | `/api/auth/me`                   | Who am I                                                                                              |
+| GET    | `/api/tasks?from=&to=&labels=`   | List tasks (optional date range; `labels=study,document` keeps tasks with any of those labels)        |
+| GET    | `/api/tasks?from=&to=&open=true` | For the board: also unfinished tasks that are unscheduled or overdue, and tasks finished since `from` |
+| GET    | `/api/labels`                    | All labels you have used, A–Z (for suggestions and filter chips)                                      |
+| GET    | `/api/tasks/unscheduled`         | Tasks without a time                                                                                  |
+| POST   | `/api/tasks`                     | Create a task                                                                                         |
+| PATCH  | `/api/tasks/:id`                 | Update a task (used by drag/drop, status change)                                                      |
+| DELETE | `/api/tasks/:id`                 | Delete a task                                                                                         |
+| GET    | `/api/health`                    | Health check (used by Docker)                                                                         |
 
 ---
 
