@@ -4,6 +4,7 @@ import {
   CalendarView,
   handleEventChange,
   initialViewFor,
+  toEvents,
   toPatchFromEventChange,
 } from '@/components/CalendarView';
 import { setViewport } from '@/test/setup';
@@ -44,10 +45,35 @@ describe('toPatchFromEventChange', () => {
   });
 });
 
+describe('dropping on a whole day', () => {
+  const start = new Date(2027, 0, 8);
+  const nextDay = new Date(2027, 0, 9);
+
+  it('saves a full day even when the dragged item carries a 1 hour duration', () => {
+    const end = new Date(2027, 0, 8, 1);
+    expect(toPatchFromEventChange({ start, end, allDay: true })).toEqual({
+      startAt: start.toISOString(),
+      endAt: nextDay.toISOString(),
+    });
+  });
+
+  it('shows midnight-to-midnight tasks as all-day, and others as timed', () => {
+    const base = { id: 'x', title: 'x', color: '#000000', status: 'TODO', labels: [] };
+    const make = (from: Date, to: Date) =>
+      ({ ...base, startAt: from.toISOString(), endAt: to.toISOString() }) as unknown as Task;
+    const events = toEvents([
+      make(start, nextDay),
+      make(start, new Date(2027, 0, 8, 1)),
+      make(new Date(2027, 0, 8, 9), new Date(2027, 0, 9, 9)),
+    ]);
+    expect(events.map((e) => e.allDay)).toEqual([true, false, false]);
+  });
+});
+
 describe('initialViewFor', () => {
   it('picks the view by breakpoint', () => {
     expect(initialViewFor('mobile')).toBe('timeGridDay');
-    expect(initialViewFor('tablet')).toBe('timeGridThreeDay');
+    expect(initialViewFor('tablet')).toBe('timeGridWeek');
     expect(initialViewFor('desktop')).toBe('timeGridWeek');
   });
 });

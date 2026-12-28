@@ -51,7 +51,7 @@ The layout changes with the screen width (Tailwind breakpoints):
 | ----------------- | ----------------------------------------------------------------------- | ------------------------------------- | -------------------------- |
 | Navigation        | Bottom tab bar (Calendar / Board) + floating "+" button                 | Top bar                               | Top bar                    |
 | Unscheduled tasks | Slide-up drawer (button "Unscheduled (3)")                              | Collapsible sidebar                   | Always-visible sidebar     |
-| Calendar          | Day view by default, swipe or arrows to change day                      | 3-day view                            | Week view                  |
+| Calendar          | Day view by default, swipe or arrows to change day                      | Week view                             | Week view                  |
 | Board             | One column at a time, tabs to switch (Todo / Doing / Done)              | Columns side by side, scroll sideways | Three columns side by side |
 | Task form         | Full-screen sheet                                                       | Centered dialog                       | Centered dialog            |
 | Drag and drop     | **Long-press** (about 0.3 s) then drag, so normal scrolling still works | Mouse or touch                        | Mouse                      |
