@@ -1,0 +1,28 @@
+# Hot reload: docker compose -f docker-compose.yml -f docker-compose.dev.yml up
+services:
+  api:
+    image: schedule-api-dev
+    build:
+      target: build
+    command: sh -c "npx prisma generate && npx prisma migrate deploy && npm run dev"
+    environment:
+      CHOKIDAR_USEPOLLING: 'true' # file events don't cross Windows/macOS bind mounts
+    volumes:
+      - ../backend:/app
+      - /app/node_modules
+
+  web:
+    image: schedule-web-dev
+    build:
+      target: build
+    command: npm run dev -- --host
+    environment:
+      CHOKIDAR_USEPOLLING: 'true'
+      VITE_API_PROXY: http://api:3000
+    ports: !override
+      - '5173:5173'
+    volumes:
+      - ../frontend:/app
+      - /app/node_modules
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:5173/']

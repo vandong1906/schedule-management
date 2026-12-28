@@ -150,6 +150,9 @@ schedule-management/
 │   ├── web.Dockerfile
 │   ├── nginx.conf              # Serves the built app in Docker
 │   └── .env.example            # Example settings (copy to docker/.env)
+├── docker-compose.yml          # Runs docker/docker-compose.yml from the repo root
+├── docker-compose.dev.yml      # Same, with hot reload
+├── .dockerignore
 ├── .gitignore
 └── README.md
 ```
@@ -273,10 +276,16 @@ All task routes need you to be logged in. You can only see your own tasks.
 ### With Docker (recommended)
 
 ```bash
-cd docker
-cp .env.example .env          # then edit the passwords/secrets
-docker compose up --build
+cp docker/.env.example docker/.env   # once; then edit the passwords/secrets
+docker compose up
 ```
+
+Run it from the repo root. Settings come from `docker/.env`. Images are rebuilt
+automatically when the code changes. Add `-d` to run in the background, and use
+`docker compose down` to stop (your data is kept).
+
+If you change `POSTGRES_*` after the first start, the existing database keeps its
+old user and password.
 
 - App: http://localhost:8080
 - API: http://localhost:3000/api
@@ -287,9 +296,11 @@ Database migrations run automatically when the API container starts.
 ### Development mode (hot reload)
 
 ```bash
-cd docker
-docker compose -f docker-compose.yml -f docker-compose.dev.yml up
+docker compose -f docker-compose.dev.yml up
 ```
+
+The app is then at http://localhost:5173. After changing packages, add `-V` so the
+containers pick up the new `node_modules`.
 
 ### Useful commands
 

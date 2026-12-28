@@ -1,0 +1,6 @@
+# Hot reload from the repo root: docker compose -f docker-compose.dev.yml up
+name: docker
+include:
+  - path:
+      - docker/docker-compose.yml
+      - docker/docker-compose.dev.yml

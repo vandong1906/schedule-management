@@ -12,7 +12,7 @@ export default defineConfig({
     alias: { '@': path.resolve(root, 'src') },
   },
   server: {
-    proxy: { '/api': 'http://localhost:3000' },
+    proxy: { '/api': process.env.VITE_API_PROXY ?? 'http://localhost:3000' },
   },
   test: {
     environment: 'jsdom',

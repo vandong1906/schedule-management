@@ -1,0 +1,10 @@
+.git
+.superpowers
+**/node_modules
+**/dist
+**/coverage
+**/.env
+**/.env.test
+**/*.log
+backend/src/generated
+docs
