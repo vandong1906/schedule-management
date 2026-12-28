@@ -11,7 +11,7 @@ import type {
   EventDropArg,
   EventInput,
 } from '@fullcalendar/core';
-import type { EventReceiveArg, EventResizeDoneArg } from '@fullcalendar/interaction';
+import type { EventReceiveArg } from '@fullcalendar/interaction';
 import { toast } from 'sonner';
 import { LabelFilter } from '@/components/LabelFilter';
 import { TaskForm } from '@/components/TaskForm';
@@ -25,7 +25,7 @@ import {
 } from '@/components/ui/select';
 import { useBreakpoint, type Breakpoint } from '@/hooks/useMediaQuery';
 import { useTaskList, useUpdateTask } from '@/hooks/useTasks';
-import { endOfDay, endWithinDay } from '@/lib/datetime';
+import { endOfDay, endWithinDay, moveToDay } from '@/lib/datetime';
 import { errorMessage } from '@/lib/errors';
 import { PRIORITY_COLOR } from '@/lib/priority';
 import { cn } from '@/lib/utils';
@@ -80,6 +80,11 @@ function isAllDay(start: Date, end: Date): boolean {
   return isMidnight(start) && isMidnight(end) && end > start;
 }
 
+function timeRange(start: Date, end: Date): string {
+  const format = (d: Date) => d.toLocaleTimeString('en-US', TIME_FORMAT);
+  return `${format(start)} - ${format(end)}`;
+}
+
 export function toEvents(tasks: Task[]): EventInput[] {
   return tasks
     .filter((t) => t.startAt && t.endAt)
@@ -93,21 +98,21 @@ export function toEvents(tasks: Task[]): EventInput[] {
         start: start.toISOString(),
         end: end.toISOString(),
         allDay,
-        durationEditable: !allDay,
         backgroundColor: PRIORITY_COLOR[t.priority],
         borderColor: PRIORITY_COLOR[t.priority],
         classNames: t.status === 'DONE' ? ['opacity-50'] : [],
-        extendedProps: { labels: t.labels },
+        extendedProps: { labels: t.labels, time: allDay ? '' : timeRange(start, end) },
       };
     });
 }
 
 function renderEventContent(arg: EventContentArg) {
-  const labels = (arg.event.extendedProps.labels as string[] | undefined) ?? [];
+  const { labels = [], time } = arg.event.extendedProps as { labels?: string[]; time?: string };
+  const timeText = arg.isMirror ? (time ?? arg.timeText) : arg.timeText;
   return (
     <div className="flex min-w-0 flex-col gap-0.5 overflow-hidden px-1 text-xs">
       <span className="truncate font-medium">{arg.event.title}</span>
-      {arg.timeText && <span className="truncate text-[11px] opacity-90">{arg.timeText}</span>}
+      {timeText && <span className="truncate text-[11px] opacity-90">{timeText}</span>}
       {labels.length > 0 && (
         <span className="flex flex-wrap gap-0.5">
           {labels.slice(0, MAX_BADGES).map((l) => (
@@ -184,12 +189,13 @@ export function CalendarView({ labels, onLabelsChange }: CalendarViewProps) {
     setRange((prev) => (prev.from === from && prev.to === to ? prev : { from, to }));
   }
 
-  function onChange(info: EventDropArg | EventResizeDoneArg) {
-    const { start, end, allDay } = info.event;
-    void handleEventChange(info, updateTask);
-    if (start && end && !allDay && endWithinDay(start, end) < end) {
-      info.event.setEnd(endWithinDay(start, end));
-    }
+  function onDrop({ event, oldEvent, revert }: EventDropArg) {
+    if (!event.start || !oldEvent.start || !oldEvent.end) return revert();
+    const { start, end } = moveToDay(oldEvent.start, oldEvent.end, event.start);
+    if (+start === +oldEvent.start) return revert();
+    const { allDay } = oldEvent;
+    event.setDates(start, end, { allDay });
+    void handleEventChange({ event: { id: event.id, start, end, allDay }, revert }, updateTask);
   }
 
   function onReceive(info: EventReceiveArg) {
@@ -238,6 +244,7 @@ export function CalendarView({ labels, onLabelsChange }: CalendarViewProps) {
         eventLongPressDelay={300}
         selectLongPressDelay={300}
         editable
+        eventDurationEditable={false}
         droppable
         nowIndicator
         scrollTime="07:00:00"
@@ -249,8 +256,7 @@ export function CalendarView({ labels, onLabelsChange }: CalendarViewProps) {
         events={events}
         eventContent={renderEventContent}
         datesSet={onDatesSet}
-        eventDrop={onChange}
-        eventResize={onChange}
+        eventDrop={onDrop}
         eventReceive={onReceive}
         eventClick={onEventClick}
       />

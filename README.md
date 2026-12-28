@@ -1,8 +1,8 @@
 # Schedule Management
 
 A personal app for planning your time. You create tasks and drag them onto a
-calendar. Move a task to change its time, or stretch it to change how long it
-lasts. Everything runs in Docker with one command.
+calendar, or to another day. Click a task to change its time.
+Everything runs in Docker with one command.
 
 ---
 
@@ -15,7 +15,7 @@ lasts. Everything runs in Docker with one command.
 | Filter by label | Tap label chips above the calendar or board to show only matching tasks                                                                               |
 | Calendar view   | Day, week and month views                                                                                                                             |
 | Drag and drop   | Drag a task from the **"Unscheduled" sidebar** onto the calendar to give it a time                                                                    |
-| Move and resize | Drag a task to a new time slot, or drag its bottom edge to change its length                                                                          |
+| Move to a day   | Drag a task to another day; its times stay the same. Click it to change the times                                                                     |
 | Board view      | A Kanban board (Todo / Doing / Done). Drag cards between columns to change status                                                                     |
 | Edit and delete | Click a task to open a form for editing or deleting it                                                                                                |
 | Login           | Simple email and password login, so your data stays private                                                                                           |
@@ -81,7 +81,7 @@ Phone                         PC
 | Part                 | Choice                                                          | Why                                                                                          |
 | -------------------- | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
 | Frontend             | **React 18 + TypeScript**, built with **Vite**                  | Fast development, typed code                                                                 |
-| Calendar + drag/drop | **FullCalendar** (MIT, free plugins only)                       | Day/week/month views with drag, drop and resize built in                                     |
+| Calendar + drag/drop | **FullCalendar** (MIT, free plugins only)                       | Day/week/month views with drag and drop built in                                             |
 | Board drag/drop      | **dnd-kit**                                                     | Modern, light drag-and-drop library for React                                                |
 | UI components        | **shadcn/ui** (built on **Radix UI**) + **Tailwind CSS**        | Ready-made accessible components (buttons, dialogs, forms, drawers), easy to make responsive |
 | Forms                | **React Hook Form** + **Zod**                                   | Simple forms with the same validation rules as the backend                                   |
@@ -265,7 +265,7 @@ All task routes need you to be logged in. You can only see your own tasks.
 | GET    | `/api/labels`                  | All labels you have used, A–Z (for suggestions and filter chips)                               |
 | GET    | `/api/tasks/unscheduled`       | Tasks without a time                                                                           |
 | POST   | `/api/tasks`                   | Create a task                                                                                  |
-| PATCH  | `/api/tasks/:id`               | Update a task (used by drag/drop, resize, status change)                                       |
+| PATCH  | `/api/tasks/:id`               | Update a task (used by drag/drop, status change)                                               |
 | DELETE | `/api/tasks/:id`               | Delete a task                                                                                  |
 | GET    | `/api/health`                  | Health check (used by Docker)                                                                  |
 
@@ -394,7 +394,7 @@ on changed files before each commit, so problems are caught before you push.
 - Login form works and shows errors
 - Task form creates a task
 - Calendar shows tasks in the right place
-- Dragging or resizing calls the update API
+- Dragging to another day keeps the times and calls the update API
 - Board moves a card to another status column
 - Task form adds and removes labels; label chips filter the list
 - Phone layout: bottom tab bar and drawer show on small screens, sidebar on large screens

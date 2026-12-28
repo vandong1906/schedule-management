@@ -26,3 +26,16 @@ export function endWithinDay(start: Date, end: Date): Date {
   if (sameDay > start) return sameDay;
   return new Date(Math.min(+start + HOUR, +midnight));
 }
+
+export function moveToDay(start: Date, end: Date, day: Date): { start: Date; end: Date } {
+  const onDay = (time: Date) =>
+    new Date(
+      day.getFullYear(),
+      day.getMonth(),
+      day.getDate(),
+      time.getHours(),
+      time.getMinutes(),
+      time.getSeconds(),
+    );
+  return { start: onDay(start), end: end >= endOfDay(start) ? endOfDay(day) : onDay(end) };
+}
