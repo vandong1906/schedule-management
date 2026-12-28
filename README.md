@@ -23,6 +23,7 @@ together, with diagrams and exercises to try.
 | Board view      | A Kanban board (Todo / Doing / Done). Drag cards between columns to change status. Shows today, this week or all tasks                                |
 | Edit and delete | Click a task to open a form for editing or deleting it                                                                                                |
 | Login           | Simple email and password login, so your data stays private                                                                                           |
+| Cat             | An animated cat walks in the header (click it for hearts) and another peeks over the "New task" button                                                |
 | Mobile and PC   | Works on phones, tablets and computers (see "Mobile and PC" below)                                                                                    |
 
 **Not in the first version** (can be added later): sharing with other people,
