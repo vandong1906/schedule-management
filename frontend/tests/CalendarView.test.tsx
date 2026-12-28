@@ -35,13 +35,11 @@ describe('toPatchFromEventChange', () => {
   });
 
   it('defaults a missing end to start + 1 day for all-day events', () => {
-    expect(
-      toPatchFromEventChange({
-        start: new Date('2027-01-04T00:00:00.000Z'),
-        end: null,
-        allDay: true,
-      }),
-    ).toEqual({ startAt: '2027-01-04T00:00:00.000Z', endAt: '2027-01-05T00:00:00.000Z' });
+    const start = new Date(2027, 0, 4);
+    expect(toPatchFromEventChange({ start, end: null, allDay: true })).toEqual({
+      startAt: start.toISOString(),
+      endAt: new Date(2027, 0, 5).toISOString(),
+    });
   });
 });
 
@@ -67,6 +65,27 @@ describe('dropping on a whole day', () => {
       make(new Date(2027, 0, 8, 9), new Date(2027, 0, 9, 9)),
     ]);
     expect(events.map((e) => e.allDay)).toEqual([true, false, false]);
+  });
+});
+
+describe('one task, one day', () => {
+  const start = new Date(2027, 0, 4, 9);
+  const end = new Date(2027, 0, 6, 17);
+  const sameDayEnd = new Date(2027, 0, 4, 17);
+
+  it('saves a dragged task within the day it was dropped on', () => {
+    expect(toPatchFromEventChange({ start, end, allDay: false })).toEqual({
+      startAt: start.toISOString(),
+      endAt: sameDayEnd.toISOString(),
+    });
+  });
+
+  it('shows an old task over several days on its start day only', () => {
+    const task = { id: 'x', title: 'x', color: '#000000', status: 'TODO', labels: [] };
+    const [event] = toEvents([
+      { ...task, startAt: start.toISOString(), endAt: end.toISOString() } as unknown as Task,
+    ]);
+    expect(event).toMatchObject({ end: sameDayEnd.toISOString(), allDay: false });
   });
 });
 

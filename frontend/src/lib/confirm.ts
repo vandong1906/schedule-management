@@ -13,7 +13,7 @@ export async function confirmDelete(title: string, target?: HTMLElement | null):
     text: "You can't undo this.",
     icon: 'warning',
     target: target ?? document.body,
-    width: '22rem',
+    width: '34rem',
     heightAuto: false,
     scrollbarPadding: false,
     showCancelButton: true,
@@ -24,9 +24,9 @@ export async function confirmDelete(title: string, target?: HTMLElement | null):
     buttonsStyling: false,
     customClass: {
       popup: 'task-confirm',
-      actions: 'gap-2',
-      confirmButton: buttonVariants({ variant: 'destructive' }),
-      cancelButton: buttonVariants({ variant: 'outline' }),
+      actions: 'gap-3',
+      confirmButton: buttonVariants({ variant: 'destructive', className: 'h-11 px-6 text-base' }),
+      cancelButton: buttonVariants({ variant: 'outline', className: 'h-11 px-6 text-base' }),
     },
   });
   return result.isConfirmed;

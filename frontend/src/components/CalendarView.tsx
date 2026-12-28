@@ -25,6 +25,7 @@ import {
 } from '@/components/ui/select';
 import { useBreakpoint, type Breakpoint } from '@/hooks/useMediaQuery';
 import { useTaskList, useUpdateTask } from '@/hooks/useTasks';
+import { endOfDay, endWithinDay } from '@/lib/datetime';
 import { errorMessage } from '@/lib/errors';
 import { cn } from '@/lib/utils';
 import type { Task, TaskInput } from '@/types';
@@ -50,18 +51,13 @@ interface EventTimes {
   allDay: boolean;
 }
 
-function nextDay(date: Date): Date {
-  const next = new Date(date);
-  next.setDate(next.getDate() + 1);
-  return next;
-}
-
 /** New `startAt`/`endAt` (ISO UTC) for a dragged, resized or dropped event. */
 export function toPatchFromEventChange(event: EventTimes): { startAt: string; endAt: string } {
   if (!event.start) throw new Error('Event has no start');
-  let end = event.end ?? new Date(event.start.getTime() + HOUR);
-  // Sidebar items carry a 1 hour duration; dropped on a day, they take the whole day.
-  if (event.allDay && end < nextDay(event.start)) end = nextDay(event.start);
+  // Dropped on a day, a task takes that whole day; otherwise it keeps its length.
+  const end = event.allDay
+    ? endOfDay(event.start)
+    : endWithinDay(event.start, event.end ?? new Date(event.start.getTime() + HOUR));
   return { startAt: event.start.toISOString(), endAt: end.toISOString() };
 }
 
@@ -89,17 +85,23 @@ function isAllDay(start: Date, end: Date): boolean {
 export function toEvents(tasks: Task[]): EventInput[] {
   return tasks
     .filter((t) => t.startAt && t.endAt)
-    .map((t) => ({
-      id: t.id,
-      title: t.title,
-      start: t.startAt!,
-      end: t.endAt!,
-      allDay: isAllDay(new Date(t.startAt!), new Date(t.endAt!)),
-      backgroundColor: t.color,
-      borderColor: t.color,
-      classNames: t.status === 'DONE' ? ['opacity-50'] : [],
-      extendedProps: { labels: t.labels },
-    }));
+    .map((t) => {
+      const start = new Date(t.startAt!);
+      const end = endWithinDay(start, new Date(t.endAt!));
+      const allDay = isAllDay(start, end);
+      return {
+        id: t.id,
+        title: t.title,
+        start: start.toISOString(),
+        end: end.toISOString(),
+        allDay,
+        durationEditable: !allDay,
+        backgroundColor: t.color,
+        borderColor: t.color,
+        classNames: t.status === 'DONE' ? ['opacity-50'] : [],
+        extendedProps: { labels: t.labels },
+      };
+    });
 }
 
 function renderEventContent(arg: EventContentArg) {
@@ -185,7 +187,14 @@ export function CalendarView({ labels, onLabelsChange }: CalendarViewProps) {
     setRange((prev) => (prev.from === from && prev.to === to ? prev : { from, to }));
   }
 
-  const onChange = (info: EventDropArg | EventResizeDoneArg) => handleEventChange(info, updateTask);
+  function onChange(info: EventDropArg | EventResizeDoneArg) {
+    const { start, end, allDay } = info.event;
+    void handleEventChange(info, updateTask);
+    // Stretched into the next day: show the shortened task at once.
+    if (start && end && !allDay && endWithinDay(start, end) < end) {
+      info.event.setEnd(endWithinDay(start, end));
+    }
+  }
 
   function onReceive(info: EventReceiveArg) {
     // The refetched list renders the scheduled task, so drop the temporary event.
