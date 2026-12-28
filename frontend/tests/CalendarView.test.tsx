@@ -56,7 +56,14 @@ describe('dropping on a whole day', () => {
   });
 
   it('shows midnight-to-midnight tasks as all-day, and others as timed', () => {
-    const base = { id: 'x', title: 'x', color: '#000000', status: 'TODO', labels: [] };
+    const base = {
+      id: 'x',
+      title: 'x',
+      color: '#000000',
+      priority: 'LOW',
+      status: 'TODO',
+      labels: [],
+    };
     const make = (from: Date, to: Date) =>
       ({ ...base, startAt: from.toISOString(), endAt: to.toISOString() }) as unknown as Task;
     const events = toEvents([
@@ -65,6 +72,17 @@ describe('dropping on a whole day', () => {
       make(new Date(2027, 0, 8, 9), new Date(2027, 0, 9, 9)),
     ]);
     expect(events.map((e) => e.allDay)).toEqual([true, false, false]);
+  });
+});
+
+describe('priority colors', () => {
+  it('colors a task by its priority, not by its stored color', () => {
+    const times = { startAt: '2027-01-04T09:00:00.000Z', endAt: '2027-01-04T10:00:00.000Z' };
+    const task = { id: 'x', title: 'x', color: '#3b82f6', status: 'TODO', labels: [], ...times };
+    const events = toEvents(
+      ['HIGH', 'MEDIUM', 'LOW'].map((priority) => ({ ...task, priority }) as unknown as Task),
+    );
+    expect(events.map((e) => e.backgroundColor)).toEqual(['#dc2626', '#b45309', '#15803d']);
   });
 });
 
@@ -81,7 +99,14 @@ describe('one task, one day', () => {
   });
 
   it('shows an old task over several days on its start day only', () => {
-    const task = { id: 'x', title: 'x', color: '#000000', status: 'TODO', labels: [] };
+    const task = {
+      id: 'x',
+      title: 'x',
+      color: '#000000',
+      priority: 'LOW',
+      status: 'TODO',
+      labels: [],
+    };
     const [event] = toEvents([
       { ...task, startAt: start.toISOString(), endAt: end.toISOString() } as unknown as Task,
     ]);

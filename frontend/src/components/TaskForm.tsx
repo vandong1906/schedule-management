@@ -35,13 +35,13 @@ import { useCreateTask, useDeleteTask, useUpdateTask } from '@/hooks/useTasks';
 import { confirmDelete, isConfirmOpen } from '@/lib/confirm';
 import { errorMessage } from '@/lib/errors';
 import { endOfDay, isoToLocalInput, localInputToIso } from '@/lib/datetime';
+import { PRIORITIES, PRIORITY_COLOR, PRIORITY_LABEL } from '@/lib/priority';
 import type { Task } from '@/types';
 
 const schema = z
   .object({
     title: z.string().trim().min(1, 'Title is required').max(200),
     description: z.string(),
-    color: z.string(),
     priority: z.enum(['LOW', 'MEDIUM', 'HIGH']),
     status: z.enum(['TODO', 'DOING', 'DONE']),
     labels: z.array(z.string()),
@@ -111,7 +111,6 @@ function TaskFormBody({ task, onClose }: TaskFormProps) {
     defaultValues: {
       title: task?.title ?? '',
       description: task?.description ?? '',
-      color: task?.color ?? '#3b82f6',
       priority: task?.priority ?? 'MEDIUM',
       status: task?.status ?? 'TODO',
       labels: task?.labels ?? [],
@@ -137,7 +136,6 @@ function TaskFormBody({ task, onClose }: TaskFormProps) {
     const input = {
       title: v.title.trim(),
       description: v.description.trim() || null,
-      color: v.color,
       priority: v.priority,
       status: v.status,
       labels: v.labels,
@@ -180,9 +178,16 @@ function TaskFormBody({ task, onClose }: TaskFormProps) {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="LOW">Low</SelectItem>
-                  <SelectItem value="MEDIUM">Medium</SelectItem>
-                  <SelectItem value="HIGH">High</SelectItem>
+                  {PRIORITIES.map((p) => (
+                    <SelectItem key={p} value={p}>
+                      <span
+                        aria-hidden
+                        className="size-3 shrink-0 rounded-full"
+                        style={{ backgroundColor: PRIORITY_COLOR[p] }}
+                      />
+                      {PRIORITY_LABEL[p]}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             )}
@@ -207,9 +212,6 @@ function TaskFormBody({ task, onClose }: TaskFormProps) {
           />
         </Field>
       </div>
-      <Field label="Color" htmlFor="task-color">
-        <Input id="task-color" type="color" className="h-9 w-16 p-1" {...register('color')} />
-      </Field>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Start" htmlFor="task-start">
           <Input id="task-start" type="datetime-local" {...register('startAt')} />

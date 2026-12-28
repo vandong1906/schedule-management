@@ -10,7 +10,7 @@ lasts. Everything runs in Docker with one command.
 
 | Feature         | Description                                                                                                                                           |
 | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Create tasks    | Title, description, color, priority (low / medium / high), status (todo / doing / done), labels                                                       |
+| Create tasks    | Title, description, priority (low / medium / high, which sets the color), status, labels                                                              |
 | Labels          | Any number of free-text labels per task (up to 10), e.g. `study`, `document`, `active`. Shown as badges, with suggestions from labels you already use |
 | Filter by label | Tap label chips above the calendar or board to show only matching tasks                                                                               |
 | Calendar view   | Day, week and month views                                                                                                                             |

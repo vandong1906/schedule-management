@@ -9,6 +9,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { STATUSES, STATUS_LABEL } from '@/lib/board';
+import { PRIORITY_COLOR, PRIORITY_LABEL } from '@/lib/priority';
 import type { Status, Task } from '@/types';
 
 const timeFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
@@ -35,7 +36,7 @@ export function TaskCard({ task, onOpen, onMove }: TaskCardProps) {
       ref={setNodeRef}
       style={{
         transform: transform ? `translate3d(${transform.x}px, ${transform.y}px, 0)` : undefined,
-        borderLeftColor: task.color,
+        borderLeftColor: PRIORITY_COLOR[task.priority],
       }}
       className={`bg-card flex items-start gap-1 rounded-md border border-l-4 shadow-xs ${
         isDragging ? 'z-10 opacity-80 shadow-md' : ''
@@ -50,8 +51,8 @@ export function TaskCard({ task, onOpen, onMove }: TaskCardProps) {
       >
         <span className="text-sm font-medium break-words">{task.title}</span>
         <span className="flex flex-wrap items-center gap-1">
-          <Badge variant={task.priority === 'HIGH' ? 'destructive' : 'secondary'}>
-            {task.priority}
+          <Badge className="text-white" style={{ backgroundColor: PRIORITY_COLOR[task.priority] }}>
+            {PRIORITY_LABEL[task.priority]}
           </Badge>
           {task.labels.map((label) => (
             <Badge key={label} variant="outline">

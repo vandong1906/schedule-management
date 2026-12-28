@@ -133,7 +133,7 @@
 .fc {
   --fc-border-color: var(--border);
   --fc-today-bg-color: color-mix(in oklch, var(--primary) 4%, transparent);
-  --fc-now-indicator-color: var(--destructive);
+  --fc-now-indicator-color: var(--foreground); /* red is the High priority color */
   font-size: 0.875rem;
 }
 .fc .fc-toolbar-title {
